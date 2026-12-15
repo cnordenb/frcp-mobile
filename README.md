@@ -1,10 +1,18 @@
 [![GitHub last commit](https://img.shields.io/github/last-commit/cnordenb/frcp-mobile)](#)
-[![language](https://img.shields.io/badge/language-Kotlin-FFFF00)](#)
+[![language](https://img.shields.io/badge/language-Kotlin-A97BFF)](#)
 [![license](https://img.shields.io/badge/license-MIT-007FFF)](LICENSE)
 [![testing](https://img.shields.io/badge/testing-yes-C3FF00)](documentation/TESTS.md)
 [![maintainable](https://img.shields.io/badge/maintainable-yes-00FF72)](documentation/MAINTAINER.md)
 
 # Fresh Random Civ Picker for Android
+
+## But why?
+
+In Age of Empires II: Definitive Edition, there are 56 and counting civilisations. You can pick random in the game, but not without the risk of having to replay the same civ twice in the same session or even twice in a row. Why would you want to replay a civ during the day when there's over half a hundred unique civs in the game you paid for. Why should you have to give up the adventure of randomness to experience variety? You shouldn't.
+
+Fresh Random Civ Picker solves this problem completely, no custom pool toggling here and there, just draw and forget. Both fresh and random, guaranteed.
+
+Why a mobile app? I wanted more ways to reach potential users. Also, I can listen to jingles and stare at civ icons when I don't have internet on the ferry.
 
 ## Description
 
