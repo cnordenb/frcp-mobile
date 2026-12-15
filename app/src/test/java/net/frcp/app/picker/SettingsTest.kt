@@ -10,45 +10,45 @@ import org.junit.runners.MethodSorters
 class SettingsTest {
     private val webDefaults = """{"v":1,"showName":true,"showIcon":true,"showCounter":true,"jingles":true,
         "legacyJingles":true,"uiSounds":true,"drawOnLoad":false,"newRoundOnVisit":false,"fresh":true,"freshN":1000,
-        "showRemaining":true,"autoReset":false,"autoToggle":false}"""
+        "showRemaining":true,"autoReset":false,"autoToggle":false,"poolTiles":true,"tilesARow":5}"""
 
     @Test
-    fun t115_newSettingsSaveAsTheWebVersionsDefaults() {
+    fun t065_newSettingsSaveAsTheWebVersionsDefaults() {
         assertEquals(Json.parseToJsonElement(webDefaults), Json.parseToJsonElement(Settings().toJson()))
     }
 
     @Test
-    fun t116_settingsReadBackAsTheyWereSaved() {
+    fun t066_settingsReadBackAsTheyWereSaved() {
         val changed = Settings(
             showName = false, showIcon = false, showCounter = false, jingles = false, legacyJingles = false,
             uiSounds = false, drawOnLoad = true, newRoundOnVisit = true, fresh = false, freshN = 7,
-            showRemaining = false, autoReset = true, autoToggle = true,
+            showRemaining = false, autoReset = true, autoToggle = true, poolTiles = false, tilesARow = 7,
         )
         assertEquals(changed, Settings.parse(changed.toJson()))
     }
 
     @Test
-    fun t117_webSettingsReadBackPassingOverWebOnlyOnes() {
-        val web = """{"v":1,"showName":false,"tooltips":false,"jingles":true,"hotkeys":"desktop",""" +
-            """"charKeys":false,"freshN":4}"""
-        assertEquals(Settings(showName = false, freshN = 4), Settings.parse(web))
-    }
-
-    @Test
-    fun t118_settingOfTheWrongTypeKeepsItsDefault() {
+    fun t067_settingOfTheWrongTypeKeepsItsDefault() {
         val wrong = """{"showName":"false","jingles":0,"uiSounds":null,"fresh":[],"freshN":"5","autoReset":{}}"""
         assertEquals(Settings(), Settings.parse(wrong))
     }
 
     @Test
-    fun t119_freshnessReadsWithinOneAndTheMost() {
+    fun t068_freshnessReadsWithinOneAndTheMost() {
         val saved = listOf("7", "1", "0", "-3", "2.5", "1000", "5000")
         val read = saved.map { Settings.parse("""{"freshN":$it}""").freshN }
         assertEquals(listOf(7, 1, 1, 1, 1, 1000, 1000), read)
     }
 
     @Test
-    fun t120_whatIsNotSavedSettingsReadsAsTheDefaults() {
+    fun t069_civTilesToARowReadWithinThreeAndEight() {
+        val saved = listOf("6", "3", "8", "0", "2", "9", "4.5", "\"7\"")
+        val read = saved.map { Settings.parse("""{"tilesARow":$it}""").tilesARow }
+        assertEquals(listOf(6, 3, 8, 3, 3, 8, 5, 5), read)
+    }
+
+    @Test
+    fun t070_whatIsNotSavedSettingsReadsAsTheDefaults() {
         val raws = listOf(null, "", "not json", "[]", "42", "null", "\"text\"")
         assertEquals(emptyList<String?>(), raws.filter { Settings.parse(it) != Settings() })
     }

@@ -50,8 +50,9 @@ in Git Bash on Windows.
    in the web version and repeat from step 2.
 5. **Try the app.** Build it as [Building the app](#building-the-app) says, install it, and check that the civ shows
    on the Pool tab, can be drawn, and plays its jingle.
-6. **Check the Pool tab's room.** The civs never scroll: their rows shrink to fit the screen. If the names have become
-   too small to read, or the civ came with a new DLC whose DLC toggle takes room, see [The Pool tab](#the-pool-tab).
+6. **Check the Pool tab's room.** In tile view the civ tiles scroll, so a new civ always fits; in list view the list
+   shrinks to fit, so check that its names still read. If the civ came with a new DLC whose DLC toggle takes room
+   from the civs, see [The Pool tab](#the-pool-tab).
 7. **Record and commit.** Write the change in the last part of `documentation/DEVLOG/`, run
    `bash .github/scripts/check-rules.sh`, and commit.
 
@@ -74,10 +75,10 @@ a computer without a phone.
 | `app/src/main/java/net/frcp/app/picker/` | The view model: `PickerCore.kt` (draws, undo, the civ pool), `PickerViewModel.kt` (menu, dialogs, share links, presets), `PickerView.kt` (what the screen shows), `Settings.kt`, `PickerFactory.kt`. |
 | `app/src/main/java/net/frcp/app/device/` | What the app needs from the phone: `Store.kt` (saved data), `Sounds.kt`, `PresetFiles.kt`, and `Assets.kt` (where the assets are). |
 | `app/src/main/java/net/frcp/app/ui/` | The screen: `AppScreen.kt`, `TabBar.kt` (the page art's measures), `Images.kt`, `Theme.kt`. |
-| `app/src/main/java/net/frcp/app/ui/tabs/` | The three tabs: `DrawTab.kt` with `SwipeGesture.kt`, `LogTab.kt` with `LogPanel.kt` and `LogScrollBar.kt`, `PoolTab.kt`. |
+| `app/src/main/java/net/frcp/app/ui/tabs/` | The three tabs: `DrawTab.kt` with `SwipeGesture.kt`, `LogTab.kt` with `LogPanel.kt` and `LogScrollBar.kt`, `PoolTab.kt` with `CivTiles.kt` (the tile view). |
 | `app/src/main/java/net/frcp/app/ui/menu/` | `MainMenu.kt`, `Dialogs.kt`, `OptionsDialog.kt`. |
-| `app/src/main/java/net/frcp/app/ui/widgets/` | Buttons, checkboxes and icons in `Controls.kt`; the slider, dropdown and text field in `Inputs.kt`. |
-| `app/src/main/assets/` | `data.json`, the images and the sounds. All but the civ icons and the page art are copies of the web version's. |
+| `app/src/main/java/net/frcp/app/ui/widgets/` | Buttons, checkboxes, radio buttons and icons in `Controls.kt`; the slider, dropdown and text field in `Inputs.kt`. |
+| `app/src/main/assets/` | `data.json`, the images and the sounds. All but the civ icons, the page art, the radio button, the civ tile's box and the font are copies of the web version's. |
 | `app/src/main/res/` | The app's icon, name and window theme. |
 | `app/src/main/AndroidManifest.xml` | Declares the one screen, portrait only, and that `https://frcp.net/` links open in the app. |
 | `app/src/test/` | The tests, and the fixtures in `resources/fixtures/`; see [Tests](#tests). |
@@ -148,13 +149,22 @@ images listed in `uiImages` in `app/build.gradle.kts`. `syncWebTestFixtures` cop
 Not copied, because they are the app's own:
 
 - **The civ icons**, lossless PNGs in `app/src/main/assets/images/civ/`, sharper than the web version's.
+- **The radio button**, `app/src/main/assets/images/ui/radio_button.webp`: two cells of 30 x 30 pixels, off on the
+  left and on on the right.
 - **The page art**, `background.png`, `draw_tab.png`, `log_tab.png` and `pool_tab.png` in
   `app/src/main/assets/images/ui/`.
+- **The civ tile's box and font**, `app/src/main/assets/images/ui/civ_box.webp` and
+  `app/src/main/assets/fonts/Cinzel.ttf`. They are copies of `assets/images/ui/panels/civ_box_4k.webp` and
+  `assets/fonts/Cinzel.ttf` in the repository `aoe2civexplorer`; copy them again by hand if they change there.
+- **The font's licence.** Cinzel is free under the SIL Open Font License 1.1, and stands in for the game's Trajan
+  Pro, which may not be copied. Its licence, `OFL-Cinzel.txt`, is beside it and must stay there. Never add a font
+  copied from Windows or another product: add only fonts whose licence allows copying, together with that licence.
 
 When `logic.js` changes in the web version, port the change to `Logic.kt` rule for rule, and its tests with it; the
 tests' entries in [TESTS.md](TESTS.md) say which web test each came from. The screen follows the web version's phone
 layout (`style.css` under `@media (max-width: 609px)`) and the actions of its `script.js`, with these departures on
-purpose: the Pool tab never scrolls, only three DLC toggles are hidden, and civs keep their places in the grid.
+purpose: the Pool tab has a tile view beside its list view, only three DLC toggles are hidden, and civs keep their
+places in the grid.
 
 Android sends `https://frcp.net/` links to the app by default only once frcp.net vouches for it, with a file
 `/.well-known/assetlinks.json` that names the app's ID, `net.frcp.app`, and the SHA-256 fingerprint of its signing
@@ -214,7 +224,8 @@ to keep each under 400 lines.
 - **The civ pool.** Every change goes through `changePool`, which clears undo and, with auto-reset on, starts a new
   round. Auto-toggle switches an edition's older civs on with the edition, as the desktop app does.
 - **Settings** (`Settings.kt`) have the web version's names and defaults and are saved in its JSON format. The web
-  version's tooltip and hotkey settings have no use on a phone and are left out. `FRESH_MOST`, 1000, is the freshness
+  version's tooltip and hotkey settings have no use on a phone and are left out. Two are the app's own: `poolTiles`
+  (tile view or list view) and `tilesARow` (the civ tiles to a row, 3 to 8). `FRESH_MOST`, 1000, is the freshness
   slider's right end: "the most", which follows the civ pool's size.
 - **Share links and presets.** A share link loads at once over a picker with nothing in it, and otherwise after a
   preview of what it replaces. What the system must do, such as opening a link, the share sheet or a file picker, is
@@ -291,11 +302,24 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
 
 ### The Pool tab
 
-- The civs are in three columns and never scroll. A row is 24 dp high at full size; when the screen is too short for
-  all rows, they shrink, icons and names with them (`CIV_ROW`, `CivRows`).
+- The civs are shown in tile view or in list view, as the options say (`poolTiles` in the settings).
+- **List view** (`CivList` in `PoolTab.kt`) is three columns of icons and names. It does not scroll: its rows shrink
+  until all fit. A civ that is off is grey, crossed over, and its name struck through.
+- **Tile view** (`CivTiles.kt`) shows civ tiles, 6 dp apart, and only they scroll; the rest of the tab stays in
+  place. There are 3 to 8 to a row (`tilesARow` in the settings, 5 at first).
+- **A pinch** on the tile view changes the civ tiles to a row (`pinch`, `pinchedTilesARow`): the number the pinch
+  started from is divided by how far the fingers have moved apart, so twice as far apart halves it. While two
+  fingers are down, the pinch takes their moves before the scrolling and the civ tiles see them, so a pinch neither
+  scrolls nor switches a civ. Each new number is saved at once (`setTilesARow`).
+- A civ tile (`CivTile`) is a square, and everything in it is placed and sized as a share of its side, as in
+  `css/pictures.css` of `aoe2civexplorer`: the box fills it, the icon is 71.54% wide, and the name sits in the red
+  band at a size of 9.76%, in bold Cinzel (`tileFont`), white running to orange, with a shadow. A name too long for
+  the band ends in an ellipsis.
+- A civ tile that is off is grey, with the cross over its icon. A civ tile keeps its name at every size, though at
+  8 to a row it is too small to read; the icon tells the civ.
 - Every civ keeps its place in the alphabetical order of all civs, so civs newer than the chosen edition leave empty
   cells and no civ moves when the edition changes (`civGrid`).
-- `HIDDEN_DLC_TOGGLES` names the DLC toggles left out to make room for the civs: west, dukes and india. Their civs
+- `HIDDEN_DLC_TOGGLES` names the DLC toggles left out to make room for the civ tiles: west, dukes and india. Their civs
   still toggle one by one. To make more room, add a DLC's key from `data.json` there.
 - An edition's row shows its icon from the DLC atlas, in the pressed look while pressed or chosen.
 
@@ -309,6 +333,8 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
 - The preview dialog shows what a share link holds before it replaces the civ pool and round. It lists the civs left
   out only when there are 12 or fewer.
 - The options (`OptionsDialog.kt`) are display, sound, continuous freshness and what happens when the app opens.
+  Under display, two radio buttons (`RadioRow`) choose list view or tile view, and a slider sets the civ tiles to a
+  row, as a pinch does, for whoever cannot pinch.
   Jingles, UI sounds and the jingle type have actions of their own in the view model, because they also play a sound.
 
 ### Tests

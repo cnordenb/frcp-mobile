@@ -124,6 +124,11 @@ class PickerViewModel(
 
     fun freshNSettled() = loadAhead()
 
+    fun setTilesARow(n: Int) {
+        val tiles = n.coerceIn(Settings.TILES_FEWEST, Settings.TILES_MOST)
+        if (tiles != settings.tilesARow) keepSettings(settings.copy(tilesARow = tiles))
+    }
+
     private fun showDialog(d: Dialog) {
         menuOpen = false
         sfx(UiSound.Button)

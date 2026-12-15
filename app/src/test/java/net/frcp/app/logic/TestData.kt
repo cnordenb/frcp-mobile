@@ -21,8 +21,6 @@ fun fixture(name: String): String {
 }
 
 fun idOf(name: String): Int = CIVS.firstOrNull { it.name == name }?.id ?: error("No civ named $name")
-fun namesOf(ids: Iterable<Int>) = ids.map { CIVS[it].name }
-
 data class Named(val name: String, val k: Int, val n: Int)
 
 fun makeState(

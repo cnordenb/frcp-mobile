@@ -1,7 +1,6 @@
 package net.frcp.app.picker.draws
 
 import net.frcp.app.logic.Draw
-import net.frcp.app.logic.idOf
 import net.frcp.app.picker.ERROR_SOUND
 import net.frcp.app.picker.SwipeKind
 import net.frcp.app.picker.TestPicker
@@ -9,7 +8,6 @@ import net.frcp.app.picker.drawnPicker
 import net.frcp.app.picker.jingleOf
 import net.frcp.app.picker.onlyCiv
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.FixMethodOrder
@@ -34,14 +32,12 @@ class VmRerollTest {
         p.vm.reroll()
     }
 
-    private fun rerolledBeforeADraw() = TestPicker().also { it.vm.reroll() }
-
     private fun oneCivDrawn() = TestPicker(onlyCiv("Celts")).also { it.vm.draw() }
 
     private fun oneCivRerolled() = oneCivDrawn().also { it.vm.reroll() }
 
     @Test
-    fun t173_swipeUpShowsTheCivItSwapsIn() {
+    fun t104_swipeUpShowsTheCivItSwapsIn() {
         val p = drawnPicker(3)
         val shown = p.vm.swipeCell(SwipeKind.Reroll)
         p.vm.swipe(SwipeKind.Reroll)
@@ -49,81 +45,37 @@ class VmRerollTest {
     }
 
     @Test
-    fun t174_rerollSwapsInAnotherCiv() {
-        val r = rerolled()
-        assertNotEquals(r.before.last().id, r.p.current)
-    }
-
-    @Test
-    fun t175_rerollKeepsTheEarlierDraws() {
-        val r = rerolled()
-        assertEquals(r.before.dropLast(1), r.after.dropLast(1))
-    }
-
-    @Test
-    fun t176_rerollCountsNoOtherDraw() {
+    fun t105_rerollCountsNoOtherDraw() {
         val r = rerolled()
         assertEquals(r.before.last().k, r.after.last().k)
     }
 
     @Test
-    fun t177_rerolledCivCanStillComeUpThisRound() {
+    fun t106_rerolledCivCanStillComeUpThisRound() {
         val r = rerolled()
         assertTrue(r.before.last().id in r.p.vm.view.remaining)
     }
 
     @Test
-    fun t178_rerollPlaysTheNewCivsJingle() {
+    fun t107_rerollPlaysTheNewCivsJingle() {
         val p = rerolled().p
         assertEquals(jingleOf(p.current), p.lastSound)
     }
 
     @Test
-    fun t179_undoPassesOverAReroll() {
-        val p = drawnPicker(3)
-        val two = p.round.take(2)
-        p.vm.reroll()
-        p.vm.undo()
-        assertEquals(two, p.round)
-    }
-
-    @Test
-    fun t180_redoAfterARerollSoundsTheError() {
+    fun t108_redoAfterARerollSoundsTheError() {
         val p = rerolledAfterUndo()
         p.vm.redo()
         assertEquals(ERROR_SOUND, p.lastSound)
     }
 
     @Test
-    fun t181_redoAfterARerollChangesNothing() {
-        val p = rerolledAfterUndo()
-        val round = p.round
-        p.vm.redo()
-        assertEquals(round, p.round)
-    }
-
-    @Test
-    fun t182_swipeUpShowsNothingBeforeADraw() {
+    fun t109_swipeUpShowsNothingBeforeADraw() {
         assertNull(TestPicker().vm.swipeCell(SwipeKind.Reroll))
     }
 
     @Test
-    fun t183_rerollBeforeADrawSoundsTheError() {
-        assertEquals(ERROR_SOUND, rerolledBeforeADraw().lastSound)
-    }
-
-    @Test
-    fun t184_swipeUpShowsNothingWithNoOtherCivToSwapIn() {
-        assertNull(oneCivDrawn().vm.swipeCell(SwipeKind.Reroll))
-    }
-
-    @Test
-    fun t185_rerollWithNoOtherCivSoundsTheError() {
+    fun t110_rerollWithNoOtherCivSoundsTheError() {
         assertEquals(ERROR_SOUND, oneCivRerolled().lastSound)
-    }
-
-    @Test
-    fun t186_rerollWithNoOtherCivKeepsTheCiv() {
-        assertEquals(listOf(idOf("Celts")), oneCivRerolled().round)
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,9 @@ import net.frcp.app.ui.Label
 import net.frcp.app.ui.widgets.CheckRow
 import net.frcp.app.ui.widgets.ParchmentDropdown
 import net.frcp.app.ui.widgets.ParchmentSlider
+import net.frcp.app.ui.widgets.RadioRow
+
+private val POOL_VIEWS = listOf("List", "Tiles")
 
 private val JINGLE_TYPES = listOf("Definitive Edition", "Legacy")
 
@@ -44,6 +48,9 @@ fun OptionsDialog(vm: PickerViewModel) {
             Option(vm, "Show civ name", s.showName) { copy(showName = !showName) }
             Option(vm, "Show civ icon", s.showIcon) { copy(showIcon = !showIcon) }
             Option(vm, "Show round counter", s.showCounter) { copy(showCounter = !showCounter) }
+            PoolViewOption(vm, s.poolTiles)
+            Label("Civ tiles per row: ${s.tilesARow}", size = 14.sp)
+            ParchmentSlider(s.tilesARow, Settings.TILES_FEWEST, Settings.TILES_MOST, s.poolTiles, vm::setTilesARow, {})
         }
         Fieldset("Sound") {
             OptionRow("Enable civ jingles", s.jingles) { vm.setJingles(!s.jingles) }
@@ -75,6 +82,22 @@ fun OptionsDialog(vm: PickerViewModel) {
             Option(vm, "Draw a civ", s.drawOnLoad) { copy(drawOnLoad = !drawOnLoad) }
             Option(vm, "Start a new round", s.newRoundOnVisit) { copy(newRoundOnVisit = !newRoundOnVisit) }
             Label("Civ pool and draw log are always kept.", color = Ink.Brown)
+        }
+    }
+}
+
+@Composable
+private fun PoolViewOption(vm: PickerViewModel, tiles: Boolean) {
+    Row(
+        Modifier.heightIn(min = 36.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Label("Pool tab view", size = 14.sp)
+        POOL_VIEWS.forEachIndexed { i, view ->
+            val asTiles = i == 1
+            val select = { if (tiles != asTiles) vm.toggleSetting { copy(poolTiles = asTiles) } }
+            RadioRow(view, tiles == asTiles, select, Modifier.heightIn(min = 36.dp))
         }
     }
 }

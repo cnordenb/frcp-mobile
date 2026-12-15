@@ -32,6 +32,9 @@ object Ink {
     val Toast = Color(0xFF2B2B2B)
     val Field = Color(0xFF474747)
     val Group = Color(0x593C2814)
+    val TileName = Color(0xFFFF9900)
+    val TileNameOff = Color(0xFFA6A6A6)
+    val TileShadow = Color(0x80000000)
 }
 
 val Grayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })

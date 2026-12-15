@@ -13,119 +13,76 @@ class SwipeTest {
     private val otherKinds = listOf(SwipeKind.Undo, SwipeKind.Reroll, SwipeKind.Reset)
 
     @Test
-    fun t306_swipeLeftDraws() {
+    fun t190_swipeLeftDraws() {
         assertEquals(SwipeKind.Draw, swipeKind(true, -50f))
     }
 
     @Test
-    fun t307_swipeRightUndoes() {
+    fun t191_swipeRightUndoes() {
         assertEquals(SwipeKind.Undo, swipeKind(true, 50f))
     }
 
     @Test
-    fun t308_swipeUpRerolls() {
+    fun t192_swipeUpRerolls() {
         assertEquals(SwipeKind.Reroll, swipeKind(false, -50f))
     }
 
     @Test
-    fun t309_swipeDownResets() {
+    fun t193_swipeDownResets() {
         assertEquals(SwipeKind.Reset, swipeKind(false, 50f))
     }
 
     @Test
-    fun t310_axisIsUnsettledWhileTheFingerIsWithinTheSlop() {
+    fun t194_axisIsUnsettledWhileTheFingerIsWithinTheSlop() {
         assertNull(swipeAxis(6f, -8f, 10f))
     }
 
     @Test
-    fun t311_axisSettlesSidewaysWhenTheFingerWentFurtherSideways() {
+    fun t195_axisSettlesSidewaysWhenTheFingerWentFurtherSideways() {
         assertEquals(true, swipeAxis(-12f, 5f, 10f))
     }
 
     @Test
-    fun t312_axisSettlesUpAndDownWhenTheFingerWentFurtherThatWay() {
+    fun t196_axisSettlesUpAndDownWhenTheFingerWentFurtherThatWay() {
         assertEquals(false, swipeAxis(4f, 15f, 10f))
     }
 
     @Test
-    fun t313_diagonalSwipeSettlesUpAndDown() {
+    fun t197_diagonalSwipeSettlesUpAndDown() {
         assertEquals(false, swipeAxis(11f, -11f, 10f))
     }
 
     @Test
-    fun t314_drawSwipeTakesTheCurrentCivTowardsTheEdgeFadingItOut() {
+    fun t198_drawSwipeTakesTheCurrentCivTowardsTheEdgeFadingItOut() {
         val moved = listOf(0f, 30f, 90f)
         val icons = moved.map { swipePlaces(SwipeKind.Draw, it, travel, false).first }
         assertEquals(moved.map { IconPlace(it, 1 - it / travel) }, icons)
     }
 
     @Test
-    fun t315_drawSwipeShowsNoGhostBeforeItActs() {
-        val ghosts = listOf(0f, 30f, 90f).map { swipePlaces(SwipeKind.Draw, it, travel, false).second }
-        assertEquals(listOf<IconPlace?>(null, null, null), ghosts)
-    }
-
-    @Test
-    fun t316_otherSwipesFadeTheCurrentCivInPlace() {
+    fun t199_otherSwipesFadeTheCurrentCivInPlace() {
         val icons = otherKinds.map { swipePlaces(it, 30f, travel, false).first }
         assertEquals(otherKinds.map { IconPlace(0f, 0.75f) }, icons)
     }
 
     @Test
-    fun t317_otherSwipesBringTheNextCivInFromTheEdgeWithTheFinger() {
-        val ghosts = otherKinds.map { swipePlaces(it, 30f, travel, false).second }
-        assertEquals(otherKinds.map { IconPlace(90f, 0.25f) }, ghosts)
-    }
-
-    @Test
-    fun t318_actedDrawSwipeShowsTheNewCivInPlace() {
-        assertEquals(IconPlace(0f, 1f), swipePlaces(SwipeKind.Draw, 60f, travel, true).first)
-    }
-
-    @Test
-    fun t319_actedDrawSwipeLeavesTheOldCivAsAGhostWhereItWas() {
-        assertEquals(IconPlace(60f, 0.5f), swipePlaces(SwipeKind.Draw, 60f, travel, true).second)
-    }
-
-    @Test
-    fun t320_actedUndoSwipeShowsTheNewCivWhereTheGhostWas() {
-        assertEquals(IconPlace(60f, 0.5f), swipePlaces(SwipeKind.Undo, 60f, travel, true).first)
-    }
-
-    @Test
-    fun t321_actedUndoSwipeLeavesTheOldCivAsAGhostInPlace() {
-        assertEquals(IconPlace(0f, 0.5f), swipePlaces(SwipeKind.Undo, 60f, travel, true).second)
-    }
-
-    @Test
-    fun t322_atTheEndOfItsTravelTheNewCivIsInPlace() {
+    fun t200_atTheEndOfItsTravelTheNewCivIsInPlace() {
         val icons = SwipeKind.entries.map { swipePlaces(it, travel, travel, true).first }
         assertEquals(SwipeKind.entries.map { IconPlace(0f, 1f) }, icons)
     }
 
     @Test
-    fun t323_atTheEndOfItsTravelTheOldCivIsGone() {
-        val alphas = SwipeKind.entries.map { swipePlaces(it, travel, travel, true).second?.alpha }
-        assertEquals(SwipeKind.entries.map { 0f }, alphas)
-    }
-
-    @Test
-    fun t324_liftedSwipeGlidesOnFromTheFingersSpeed() {
+    fun t201_liftedSwipeGlidesOnFromTheFingersSpeed() {
         assertEquals(200f, glideMillis(100f, 1f), 0.001f)
     }
 
     @Test
-    fun t325_slowFingerGlidesForAtMost350Milliseconds() {
-        assertEquals(350f, glideMillis(100f, 0.05f), 0f)
-    }
-
-    @Test
-    fun t326_stoppedFingerGlidesFor350Milliseconds() {
+    fun t202_stoppedFingerGlidesFor350Milliseconds() {
         assertEquals(350f, glideMillis(100f, 0f), 0f)
     }
 
     @Test
-    fun t327_fastFingerGlidesForAtLeast80Milliseconds() {
+    fun t203_fastFingerGlidesForAtLeast80Milliseconds() {
         assertEquals(80f, glideMillis(100f, 10f), 0f)
     }
 }

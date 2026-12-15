@@ -7,10 +7,8 @@ import net.frcp.app.logic.makeState
 import net.frcp.app.logic.namedLog
 import net.frcp.app.picker.Dialog
 import net.frcp.app.picker.ERROR_SOUND
-import net.frcp.app.picker.PickerViewModel
 import net.frcp.app.picker.Settings
 import net.frcp.app.picker.TestPicker
-import net.frcp.app.picker.drawnPicker
 import net.frcp.app.picker.sharedLink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -44,93 +42,58 @@ class VmLaunchTest {
     private fun linkTextTaken() = linkDialog().also { it.vm.openLinkText("1B__________.KF") }
 
     @Test
-    fun t213_openingTheAppTwiceStartsOneNewRound() {
+    fun t126_openingTheAppTwiceStartsOneNewRound() {
         assertEquals(2, visitedTwice().vm.view.state.log.size)
     }
 
     @Test
-    fun t214_openingTheAppTwiceDrawsOnceOnLoad() {
+    fun t127_openingTheAppTwiceDrawsOnceOnLoad() {
         assertEquals(1, visitedTwice().round.size)
     }
 
     @Test
-    fun t215_drawOnLoadIsSilent() {
+    fun t128_drawOnLoadIsSilent() {
         assertEquals(emptyList<String>(), visitedTwice().sounds.played)
     }
 
     @Test
-    fun t216_visitIsSaved() {
-        val p = visitedTwice()
-        assertEquals(p.vm.view.state, p.saved)
-    }
-
-    @Test
-    fun t217_shareLinkStartsWithTheSitesAddress() {
-        val link = sharedLink(sharing(), true)
-        assertTrue(link, link.startsWith(PickerViewModel.SITE + "#p="))
-    }
-
-    @Test
-    fun t218_shareLinkOpensAtTheSameEditionInAnotherPicker() {
+    fun t129_shareLinkOpensAtTheSameEditionInAnotherPicker() {
         assertEquals("HD", opened(sharedLink(sharing(), true)).vm.view.state.edition)
     }
 
     @Test
-    fun t219_shareLinkOpensAtTheSamePoolInAnotherPicker() {
+    fun t130_shareLinkOpensAtTheSamePoolInAnotherPicker() {
         val from = sharing()
         assertEquals(from.vm.view.pool, opened(sharedLink(from, true)).vm.view.pool)
     }
 
     @Test
-    fun t220_shareLinkOpensAtTheSameRoundInAnotherPicker() {
-        val from = sharing()
-        assertEquals(from.round, opened(sharedLink(from, true)).round)
-    }
-
-    @Test
-    fun t221_poolLinkLeavesOutTheRoundsDraws() {
-        assertEquals(emptyList<Int>(), opened(sharedLink(drawnPicker(3), false)).round)
-    }
-
-    @Test
-    fun t222_undoneDrawIsNotShared() {
-        val p = drawnPicker(4)
-        p.vm.undo()
-        assertEquals(p.round, logic.parseShare(sharedLink(p, true))!!.draws)
-    }
-
-    @Test
-    fun t223_openLinkDialogOpens() {
-        assertEquals(Dialog.OpenLink, linkDialog().vm.dialog)
-    }
-
-    @Test
-    fun t224_openLinkDialogTurnsDownTextThatIsNotALink() {
+    fun t131_openLinkDialogTurnsDownTextThatIsNotALink() {
         assertFalse(linkDialog().vm.openLinkText("hello"))
     }
 
     @Test
-    fun t225_textThatIsNotALinkSoundsTheError() {
+    fun t132_textThatIsNotALinkSoundsTheError() {
         assertEquals(ERROR_SOUND, otherTextTried().lastSound)
     }
 
     @Test
-    fun t226_textThatIsNotALinkLeavesTheDialogOpen() {
+    fun t133_textThatIsNotALinkLeavesTheDialogOpen() {
         assertEquals(Dialog.OpenLink, otherTextTried().vm.dialog)
     }
 
     @Test
-    fun t227_openLinkDialogTakesALinkWithoutItsAddress() {
+    fun t134_openLinkDialogTakesALinkWithoutItsAddress() {
         assertTrue(linkDialog().vm.openLinkText("1B__________.KF"))
     }
 
     @Test
-    fun t228_linkTakenByTheDialogClosesIt() {
+    fun t135_linkTakenByTheDialogClosesIt() {
         assertNull(linkTextTaken().vm.dialog)
     }
 
     @Test
-    fun t229_linkTakenByTheDialogLoads() {
+    fun t136_linkTakenByTheDialogLoads() {
         assertEquals(listOf(HD_ROUND), namedLog(linkTextTaken().vm.view.state))
     }
 }

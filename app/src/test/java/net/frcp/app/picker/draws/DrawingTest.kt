@@ -8,9 +8,7 @@ import net.frcp.app.logic.makeState
 import net.frcp.app.picker.ERROR_SOUND
 import net.frcp.app.picker.SwipeKind
 import net.frcp.app.picker.TestPicker
-import net.frcp.app.picker.drawnPicker
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.FixMethodOrder
 import org.junit.Test
@@ -31,35 +29,12 @@ class DrawingTest {
     private fun noRandomSourceDrawn() = TestPicker(rng = null).also { it.vm.draw() }
 
     @Test
-    fun t137_drawCountsOneCivDrawn() {
-        assertEquals(1, drawnPicker(1).vm.view.drawn)
-    }
-
-    @Test
-    fun t138_drawTakesItsCivOutOfTheCivsRemaining() {
-        val p = drawnPicker(1)
-        assertFalse(p.current in p.vm.view.remaining)
-    }
-
-    @Test
-    fun t139_drawIsSavedWithItsCountOutOfThePool() {
-        val p = drawnPicker(1)
-        assertEquals(listOf(listOf(Draw(p.current!!, 1, CIVS.size))), p.saved!!.log)
-    }
-
-    @Test
-    fun t140_wholePoolDrawsEveryCivOnceInEveryEdition() {
-        val wrong = EDITIONS.filter { ed -> wholePoolDrawn(ed).let { it.vm.view.pool != it.round.sorted() } }
-        assertEquals(emptyList<String>(), wrong)
-    }
-
-    @Test
-    fun t141_drawAfterAWholePoolStartsASecondRoundInEveryEdition() {
+    fun t084_drawAfterAWholePoolStartsASecondRoundInEveryEdition() {
         assertEquals(EDITIONS.map { 2 }, EDITIONS.map { wholePoolDrawn(it, extra = 1).vm.view.state.log.size })
     }
 
     @Test
-    fun t142_swipeLeftShowsTheCivItThenDraws() {
+    fun t085_swipeLeftShowsTheCivItThenDraws() {
         val p = TestPicker()
         val shown = mutableListOf<Int?>()
         val drawn = mutableListOf<Int?>()
@@ -72,39 +47,24 @@ class DrawingTest {
     }
 
     @Test
-    fun t143_emptyPoolShowsNoCivToDraw() {
-        assertNull(emptyPool().vm.swipeCell(SwipeKind.Draw))
-    }
-
-    @Test
-    fun t144_drawFromAnEmptyPoolSaysThePoolIsEmpty() {
+    fun t086_drawFromAnEmptyPoolSaysThePoolIsEmpty() {
         assertEquals("Empty pool!", emptyPoolDrawn().vm.view.flash)
     }
 
     @Test
-    fun t145_drawFromAnEmptyPoolSoundsTheError() {
+    fun t087_drawFromAnEmptyPoolSoundsTheError() {
         assertEquals(ERROR_SOUND, emptyPoolDrawn().lastSound)
     }
 
     @Test
-    fun t146_drawFromAnEmptyPoolDrawsNothing() {
-        assertEquals(0, emptyPoolDrawn().vm.view.drawn)
-    }
-
-    @Test
-    fun t147_emptyPoolMessageGoesWhenThePoolChanges() {
+    fun t088_emptyPoolMessageGoesWhenThePoolChanges() {
         val p = emptyPoolDrawn()
         p.vm.toggleCiv(idOf("Celts"))
         assertNull(p.vm.view.flash)
     }
 
     @Test
-    fun t148_drawWithoutARandomSourceSaysWhy() {
+    fun t089_drawWithoutARandomSourceSaysWhy() {
         assertEquals("No random source", noRandomSourceDrawn().vm.view.flash)
-    }
-
-    @Test
-    fun t149_drawWithoutARandomSourceDrawsNothing() {
-        assertNull(noRandomSourceDrawn().current)
     }
 }

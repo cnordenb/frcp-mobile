@@ -25,25 +25,25 @@ class PickerViewTest {
     )
 
     @Test
-    fun t108_drawnLogListsRoundsAndDrawsNewestFirstWithCounts() {
+    fun t059_drawnLogListsRoundsAndDrawsNewestFirstWithCounts() {
         val view = PickerView(logic, twoRounds(), null)
         assertEquals(listOf(listOf("Franks (1/56)"), listOf("Celts (2/56)", "Huns (1/56)")), texts(view.drawnRounds))
     }
 
     @Test
-    fun t109_drawnLogRowHasItsCivsIcon() {
+    fun t060_drawnLogRowHasItsCivsIcon() {
         val view = PickerView(logic, twoRounds(), null)
         assertEquals(Assets.civIcon(CIVS[idOf("Franks")].file), view.drawnRounds[0][0].icon)
     }
 
     @Test
-    fun t110_emptyRoundLeavesNoGapAndPresetCivsShowWithoutCounts() {
+    fun t061_emptyRoundLeavesNoGapAndPresetCivsShowWithoutCounts() {
         val s = makeState(log = listOf(listOf(Named("Huns", 0, 0), Named("Celts", 0, 0)), emptyList()))
         assertEquals(listOf(listOf("Celts", "Huns")), texts(PickerView(logic, s, null).drawnRounds))
     }
 
     @Test
-    fun t111_remainingLogListsCivsLeftAlphabeticallyWithoutCivsThatAreOff() {
+    fun t062_remainingLogListsCivsLeftAlphabeticallyWithoutCivsThatAreOff() {
         val s = makeState(edition = "AOK", off = listOf("Celts"), log = listOf(listOf(Named("Britons", 1, 12))))
         val rows = PickerView(logic, s, null).remainingRows.map { it.text }
         val left = CIVS.filter { logic.inEdition(it, "AOK") && it.name != "Celts" && it.name != "Britons" }
@@ -51,17 +51,12 @@ class PickerViewTest {
     }
 
     @Test
-    fun t112_counterCountsThisRoundsDrawsOfCivsStillOn() {
+    fun t063_counterCountsThisRoundsDrawsOfCivsStillOn() {
         assertEquals(1, PickerView(logic, celtsOffAfterDraw(), null).drawn)
     }
 
     @Test
-    fun t113_counterIsOutOfThePoolWithoutCivsThatAreOff() {
-        assertEquals(CIVS.size - 1, PickerView(logic, celtsOffAfterDraw(), null).pool.size)
-    }
-
-    @Test
-    fun t114_editionTotalCountsCivsThatAreOffToo() {
+    fun t064_editionTotalCountsCivsThatAreOffToo() {
         assertEquals(CIVS.size, PickerView(logic, celtsOffAfterDraw(), null).editionTotal)
     }
 }

@@ -43,3 +43,7 @@ Development of Fresh Random Civ Picker for Android was accelerated with Claude F
 ## Microsoft assets
 
 Age of Empires II © Microsoft Corporation. Fresh Random Civ Picker was created under Microsoft's "[Game Content Usage Rules](https://www.xbox.com/en-US/developers/rules)" using assets from Age of Empires II: The Age of Kings, Age of Empires II: HD Edition, and Age of Empires II: Definitive Edition, and it is not endorsed by or affiliated with Microsoft.
+
+## Fonts
+
+The font in `app/src/main/assets/fonts/` is Cinzel © The Cinzel Project Authors, under the [SIL Open Font License 1.1](https://openfontlicense.org), a copy of which is beside it. The MIT license of Fresh Random Civ Picker for Android does not cover it.

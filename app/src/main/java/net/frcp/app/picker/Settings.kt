@@ -23,6 +23,8 @@ data class Settings(
     val showRemaining: Boolean = true,
     val autoReset: Boolean = false,
     val autoToggle: Boolean = false,
+    val poolTiles: Boolean = true,
+    val tilesARow: Int = TILES_DEFAULT,
 ) {
     val freshness get() = Freshness(fresh, freshN)
 
@@ -41,17 +43,24 @@ data class Settings(
         put("showRemaining", showRemaining)
         put("autoReset", autoReset)
         put("autoToggle", autoToggle)
+        put("poolTiles", poolTiles)
+        put("tilesARow", tilesARow)
     }.toString()
 
     companion object {
         const val FRESH_MOST = 1000
+        const val TILES_FEWEST = 3
+        const val TILES_MOST = 8
+        const val TILES_DEFAULT = 5
 
         fun parse(raw: String?): Settings {
             val d = Settings()
             val data = raw?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonObject ?: return d
             fun bool(key: String, default: Boolean) =
                 (data[key] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: default
-            val n = (data["freshN"] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+            fun number(key: String) = (data[key] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+            val n = number("freshN")
+            val tiles = number("tilesARow")?.takeIf { it % 1.0 == 0.0 }
             return Settings(
                 showName = bool("showName", d.showName),
                 showIcon = bool("showIcon", d.showIcon),
@@ -70,6 +79,8 @@ data class Settings(
                 showRemaining = bool("showRemaining", d.showRemaining),
                 autoReset = bool("autoReset", d.autoReset),
                 autoToggle = bool("autoToggle", d.autoToggle),
+                poolTiles = bool("poolTiles", d.poolTiles),
+                tilesARow = tiles?.coerceIn(TILES_FEWEST.toDouble(), TILES_MOST.toDouble())?.toInt() ?: d.tilesARow,
             )
         }
     }

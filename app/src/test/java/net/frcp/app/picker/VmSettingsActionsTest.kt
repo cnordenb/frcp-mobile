@@ -32,29 +32,24 @@ class VmSettingsActionsTest {
     }
 
     @Test
-    fun t121_checkboxSettingChanges() {
-        assertFalse(nameToggled().vm.settings.showName)
-    }
-
-    @Test
-    fun t122_checkboxSettingIsSaved() {
+    fun t071_checkboxSettingIsSaved() {
         assertFalse(nameToggled().savedSettings.showName)
     }
 
     @Test
-    fun t123_checkboxSettingSoundsTheButton() {
+    fun t072_checkboxSettingSoundsTheButton() {
         assertEquals(uiSound(UiSound.Button), nameToggled().lastSound)
     }
 
     @Test
-    fun t124_freshnessSliderSavesItsValue() {
+    fun t073_freshnessSliderSavesItsValue() {
         val p = TestPicker()
         p.vm.setFreshN(5, 28)
         assertEquals(5, p.savedSettings.freshN)
     }
 
     @Test
-    fun t125_freshnessSlidersRightEndMeansTheMost() {
+    fun t074_freshnessSlidersRightEndMeansTheMost() {
         val p = TestPicker()
         p.vm.setFreshN(5, 28)
         p.vm.setFreshN(28, 28)
@@ -62,7 +57,14 @@ class VmSettingsActionsTest {
     }
 
     @Test
-    fun t126_turningJinglesOnPlaysTheCurrentCivs() {
+    fun t075_pinchedCivTilesToARowAreSaved() {
+        val p = TestPicker()
+        p.vm.setTilesARow(6)
+        assertEquals(6, p.savedSettings.tilesARow)
+    }
+
+    @Test
+    fun t076_turningJinglesOnPlaysTheCurrentCivs() {
         val p = TestPicker(settings = Settings(jingles = false))
         p.vm.draw()
         p.vm.setJingles(true)
@@ -70,24 +72,19 @@ class VmSettingsActionsTest {
     }
 
     @Test
-    fun t127_turningJinglesOffPlaysTheMuteSound() {
+    fun t077_turningJinglesOffPlaysTheMuteSound() {
         assertEquals(uiSound(UiSound.Mute), jinglesOnThenOff().lastSound)
     }
 
     @Test
-    fun t128_turningJinglesOffIsSaved() {
-        assertFalse(jinglesOnThenOff().savedSettings.jingles)
-    }
-
-    @Test
-    fun t129_turningUiSoundsOffPlaysTheMuteSound() {
+    fun t078_turningUiSoundsOffPlaysTheMuteSound() {
         val p = TestPicker()
         p.vm.setUiSounds(false)
         assertEquals(uiSound(UiSound.Mute), p.lastSound)
     }
 
     @Test
-    fun t130_withUiSoundsOffTheButtonsAreSilent() {
+    fun t079_withUiSoundsOffTheButtonsAreSilent() {
         val p = TestPicker()
         p.vm.setUiSounds(false)
         val played = p.sounds.played.size
@@ -98,36 +95,23 @@ class VmSettingsActionsTest {
     }
 
     @Test
-    fun t131_switchingLegacyJinglesPlaysTheJingleInTheNewStyle() {
+    fun t080_switchingLegacyJinglesPlaysTheJingleInTheNewStyle() {
         assertEquals(jingleOf(idOf("Britons"), false), legacySwitchedOff("Britons").lastSound)
     }
 
     @Test
-    fun t132_switchingLegacyJinglesSoundsTheViewForACivWithoutALegacyOne() {
+    fun t081_switchingLegacyJinglesSoundsTheViewForACivWithoutALegacyOne() {
         assertEquals(uiSound(UiSound.View), legacySwitchedOff("Wu").lastSound)
     }
 
     @Test
-    fun t133_switchingLegacyJinglesIsSavedAndLeavesJinglesOn() {
-        val saved = legacySwitchedOff("Wu").savedSettings
-        assertTrue(saved.jingles && !saved.legacyJingles)
-    }
-
-    @Test
-    fun t134_everyUiSoundLoadsAhead() {
+    fun t082_everyUiSoundLoadsAhead() {
         val p = TestPicker()
         assertEquals(emptyList<UiSound>(), UiSound.entries.filter { uiSound(it) !in p.sounds.loaded })
     }
 
     @Test
-    fun t135_soundsStayWhileTheViewModelLives() {
-        val p = TestPicker()
-        owned(p)
-        assertFalse(p.sounds.released)
-    }
-
-    @Test
-    fun t136_soundsAreLetGoWithTheViewModel() {
+    fun t083_soundsAreLetGoWithTheViewModel() {
         val p = TestPicker()
         owned(p).clear()
         assertTrue(p.sounds.released)

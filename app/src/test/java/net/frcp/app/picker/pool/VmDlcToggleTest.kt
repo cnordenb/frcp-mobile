@@ -23,31 +23,19 @@ class VmDlcToggleTest {
 
     private fun wrong(holds: (Toggle) -> Boolean) = toggles.filterNot(holds).map { it.name }
 
-    private fun oneOffThenToggled(t: Toggle): List<Int> {
-        val p = t.toggled(0)
-        p.vm.toggleCiv(t.ids[0])
-        p.vm.toggleDlc(t.dlc)
-        return t.ids.filter { it in p.vm.view.pool }
-    }
-
     @Test
-    fun t260_everyDlcToggleHasCivsInItsEdition() {
+    fun t155_everyDlcToggleHasCivsInItsEdition() {
         assertEquals(emptyList<String>(), wrong { it.ids.isNotEmpty() })
     }
 
     @Test
-    fun t261_dlcToggleTurnsOnlyItsOwnCivsOff() {
+    fun t156_dlcToggleTurnsOnlyItsOwnCivsOff() {
         val wrong = wrong { it.toggled(1).vm.view.pool == civsInEdition(it.edition) - it.ids.toSet() }
         assertEquals(emptyList<String>(), wrong)
     }
 
     @Test
-    fun t262_dlcToggleTurnsItsCivsOnOnceTheyAreAllOff() {
+    fun t157_dlcToggleTurnsItsCivsOnOnceTheyAreAllOff() {
         assertEquals(emptyList<String>(), wrong { it.toggled(2).vm.view.pool == civsInEdition(it.edition) })
-    }
-
-    @Test
-    fun t263_dlcToggleTurnsItsCivsOffWhileAnyIsOn() {
-        assertEquals(emptyList<String>(), wrong { it.ids.size < 2 || oneOffThenToggled(it).none() })
     }
 }

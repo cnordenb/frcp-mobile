@@ -11,6 +11,8 @@ object Assets {
     const val RANDOM_ICON = "images/civ/random.webp"
     const val RANDOM = "random"
 
+    const val TILE_FONT = "fonts/Cinzel.ttf"
+
     fun ui(name: String) = "images/ui/$name.webp"
 
     fun page(name: String) = "images/ui/$name.png"

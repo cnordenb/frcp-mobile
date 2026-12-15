@@ -26,7 +26,7 @@
 24. The Pool tab will show every civ of the chosen edition.
 25. A tap on a civ on the Pool tab will switch that civ on or off.
 26. A DLC toggle will switch all civs of its DLC on or off.
-27. The Pool tab will show all its civs without scrolling.
+27. (RESCINDED.)
 28. The app will write share links that frcp.net opens.
 29. The app will open share links written by frcp.net.
 30. A share link opened while the picker has content will be previewed before it replaces anything.

@@ -31,10 +31,46 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Requirements, and how they are read
 
+- **Requirement 27 is rescinded.** The Pool tab's civs may scroll. `REQUIREMENTS.md` keeps its number.
+  [2026-12-09 12:38:14](DEVLOG/DEVLOG1.md#123814-the-pool-tabs-civs-as-scrolling-civ-tiles)
+  [2026-12-09 20:45:52](DEVLOG/DEVLOG1.md#204552-the-civ-tiles-names-in-cinzel-under-its-own-licence)
+
+- **New requirements are drafted in `documentation/draft_REQUIREMENTS.md`**, for the chief developer to copy into
+  `REQUIREMENTS.md` or not.
+  [2026-12-15 10:59:46](DEVLOG/DEVLOG1.md#105946-a-slider-for-the-civ-tiles-to-a-row-five-at-first-and-radio-buttons-from-an-image)
+
 - **Tests name no requirement yet.** `REQUIREMENTS.md` is not written, so each test's purpose is in words only.
   [2026-11-20 04:17:16](DEVLOG/DEVLOG1.md#041716-the-project-set-up-from-the-template-and-brought-under-its-rules)
 
 ## Code and files
+
+- **The Pool tab has a list view and a tile view**, chosen by radio buttons in the options, tile view at first. List
+  view is three columns that shrink to fit; tile view is civ tiles in the look of `aoe2civexplorer`'s, and only the
+  civ tiles scroll. Replaced: civ tiles only, four to a row; before that, the list only.
+  [2026-12-09 12:38:14](DEVLOG/DEVLOG1.md#123814-the-pool-tabs-civs-as-scrolling-civ-tiles)
+  [2026-12-15 09:56:12](DEVLOG/DEVLOG1.md#095612-the-pool-tab-in-list-view-or-tile-view-with-a-pinch-for-the-civ-tiles-to-a-row)
+- **A pinch sets the civ tiles to a row**, from 3 to 8, 5 at first; the number is saved with the settings. A slider
+  in the options does the same without a pinch. Replaced: 4 at first, and the pinch as the only way.
+  [2026-12-15 09:56:12](DEVLOG/DEVLOG1.md#095612-the-pool-tab-in-list-view-or-tile-view-with-a-pinch-for-the-civ-tiles-to-a-row)
+  [2026-12-15 10:59:46](DEVLOG/DEVLOG1.md#105946-a-slider-for-the-civ-tiles-to-a-row-five-at-first-and-radio-buttons-from-an-image)
+- **A civ tile keeps its name at every size**, also where it is too small to read.
+  [2026-12-15 10:59:46](DEVLOG/DEVLOG1.md#105946-a-slider-for-the-civ-tiles-to-a-row-five-at-first-and-radio-buttons-from-an-image)
+- **The app has settings of its own**, `poolTiles` and `tilesARow`, saved beside the web version's in the same JSON.
+  [2026-12-15 09:56:12](DEVLOG/DEVLOG1.md#095612-the-pool-tab-in-list-view-or-tile-view-with-a-pinch-for-the-civ-tiles-to-a-row)
+- **The radio buttons are drawn from `radio_button.webp`**, off on the left and on on the right. Replaced: radio
+  buttons drawn in code.
+  [2026-12-15 09:56:12](DEVLOG/DEVLOG1.md#095612-the-pool-tab-in-list-view-or-tile-view-with-a-pinch-for-the-civ-tiles-to-a-row)
+  [2026-12-15 10:59:46](DEVLOG/DEVLOG1.md#105946-a-slider-for-the-civ-tiles-to-a-row-five-at-first-and-radio-buttons-from-an-image)
+- **A civ tile that is off is grey, with the cross over its icon.**
+  [2026-12-09 12:38:14](DEVLOG/DEVLOG1.md#123814-the-pool-tabs-civs-as-scrolling-civ-tiles)
+- **The civ tiles' names are in bold Cinzel**, under the SIL Open Font License 1.1, with its licence beside it in
+  `app/src/main/assets/fonts/`, as in `aoe2civexplorer`. Replaced: Trajan Pro Bold in `app/src/main/res/font/`.
+  [2026-12-09 12:38:14](DEVLOG/DEVLOG1.md#123814-the-pool-tabs-civs-as-scrolling-civ-tiles)
+  [2026-12-09 20:45:52](DEVLOG/DEVLOG1.md#204552-the-civ-tiles-names-in-cinzel-under-its-own-licence)
+- **Civs keep their places in older editions** also now that the civ tiles scroll, for now.
+  [2026-12-09 20:45:52](DEVLOG/DEVLOG1.md#204552-the-civ-tiles-names-in-cinzel-under-its-own-licence)
+- **The civ tiles have no scrollbar.** A finger is enough on a phone.
+  [2026-12-09 20:45:52](DEVLOG/DEVLOG1.md#204552-the-civ-tiles-names-in-cinzel-under-its-own-licence)
 
 - **Python counts as code** in `.github/scripts/`, with the shell and YAML files.
   [2026-11-20 05:12:50](DEVLOG/DEVLOG1.md#051250-game-data-ruled-into-datajson-and-a-script-that-renumbers-the-tests)
@@ -51,6 +87,9 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Tests
 
+- **A test is kept only if it alone catches some fault**, by a kill matrix of PIT's mutants, or checks what PIT
+  does not mutate: data, assets, fixtures, colours and the source.
+  [2026-12-15 11:39:55](DEVLOG/DEVLOG1.md#113955-the-tests-pruned-to-those-that-alone-catch-a-fault)
 - **Tests are renumbered by a script**, `.github/scripts/renumber-tests.py`, in the order of `AllTests.kt`.
   [2026-11-20 05:12:50](DEVLOG/DEVLOG1.md#051250-game-data-ruled-into-datajson-and-a-script-that-renumbers-the-tests)
 - **A test sits with the code it checks.** The test of `freshLimit` is among the tests of the picker's rules.

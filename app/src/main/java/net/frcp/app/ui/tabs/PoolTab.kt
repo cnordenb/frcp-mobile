@@ -51,12 +51,14 @@ import net.frcp.app.ui.widgets.ToggleIcon
 
 internal val HIDDEN_DLC_TOGGLES = setOf("west", "dukes", "india")
 
+private const val LIST_COLUMNS = 3
+
 private val CIV_ROW = 24.dp
 
 internal fun shownDlcToggles(edition: Edition) = edition.dlcToggles.filter { it !in HIDDEN_DLC_TOGGLES }
 
-internal fun civGrid(logic: Logic, ed: String): List<List<Civ?>> =
-    logic.displayOrder.map { if (logic.inEdition(it, ed)) it else null }.chunked(3)
+internal fun civGrid(logic: Logic, ed: String, perRow: Int): List<List<Civ?>> =
+    logic.displayOrder.map { if (logic.inEdition(it, ed)) it else null }.chunked(perRow)
 
 @Composable
 fun PoolTab(vm: PickerViewModel, pageTop: Dp) {
@@ -73,7 +75,7 @@ fun PoolTab(vm: PickerViewModel, pageTop: Dp) {
             Label("Enabled: ${view.pool.size}/${view.editionTotal}", bold = true)
         }
         DlcToggles(vm, info)
-        CivRows(vm)
+        if (settings.poolTiles) CivTiles(vm) else CivList(vm)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -87,7 +89,7 @@ fun PoolTab(vm: PickerViewModel, pageTop: Dp) {
     }
 }
 
-private fun PickerState.isOn(id: Int) = id !in off
+internal fun PickerState.isOn(id: Int) = id !in off
 
 @Composable
 private fun EditionPicker(vm: PickerViewModel, info: Edition) {
@@ -141,11 +143,11 @@ private fun DlcToggles(vm: PickerViewModel, info: Edition) {
 }
 
 @Composable
-private fun ColumnScope.CivRows(vm: PickerViewModel) {
+private fun ColumnScope.CivList(vm: PickerViewModel) {
     val logic = vm.logic
     val state = vm.view.state
     val images = LocalImages.current
-    val civRows = remember(logic, state.edition) { civGrid(logic, state.edition) }
+    val civRows = remember(logic, state.edition) { civGrid(logic, state.edition, LIST_COLUMNS) }
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val scale = minOf(1f, maxHeight / (CIV_ROW * civRows.size))
         Column {
@@ -160,7 +162,7 @@ private fun ColumnScope.CivRows(vm: PickerViewModel) {
                             Spacer(Modifier.weight(1f))
                         }
                     }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    repeat(LIST_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

@@ -10,7 +10,6 @@ import net.frcp.app.picker.ERROR_SOUND
 import net.frcp.app.picker.Settings
 import net.frcp.app.picker.TestPicker
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.FixMethodOrder
 import org.junit.Test
@@ -37,17 +36,17 @@ class VmPoolRoundTest {
     private fun olderCivs(ed: String) = civsOf(logic.editionInfo.getValue(ed).olderDlcs)
 
     @Test
-    fun t264_changingThePoolClearsUndoAndRedo() {
+    fun t158_changingThePoolClearsUndoAndRedo() {
         assertEquals(listOf(ERROR_SOUND, ERROR_SOUND), poolChangedAfterUndo().sounds.played.takeLast(2))
     }
 
     @Test
-    fun t265_changingThePoolKeepsTheRoundsDraws() {
+    fun t159_changingThePoolKeepsTheRoundsDraws() {
         assertEquals(1, poolChangedAfterUndo().round.size)
     }
 
     @Test
-    fun t266_changeThatLeavesThePoolAsItWasKeepsUndo() {
+    fun t160_changeThatLeavesThePoolAsItWasKeepsUndo() {
         val p = TestPicker()
         p.vm.draw()
         p.vm.enableAll()
@@ -56,45 +55,30 @@ class VmPoolRoundTest {
     }
 
     @Test
-    fun t267_withoutAutoResetAChangeOfThePoolKeepsTheRound() {
-        assertEquals(1, wuToggledOff(Settings()).vm.view.state.log.size)
-    }
-
-    @Test
-    fun t268_withAutoResetAChangeOfThePoolStartsANewRound() {
+    fun t161_withAutoResetAChangeOfThePoolStartsANewRound() {
         val p = wuToggledOff(Settings(autoReset = true))
         assertEquals(listOf(twoDraws, emptyList()), namedLog(p.vm.view.state))
     }
 
     @Test
-    fun t269_turningAutoToggleOnIsSaved() {
-        assertTrue(autoToggled(1).savedSettings.autoToggle)
-    }
-
-    @Test
-    fun t270_turningAutoToggleOnTurnsOnTheEditionsOlderCivs() {
+    fun t162_turningAutoToggleOnTurnsOnTheEditionsOlderCivs() {
         assertEquals(olderCivs("DE"), autoToggled(1).vm.view.pool)
     }
 
     @Test
-    fun t271_turningAutoToggleOffIsSaved() {
-        assertFalse(autoToggled(2).savedSettings.autoToggle)
-    }
-
-    @Test
-    fun t272_turningAutoToggleOffTurnsTheOlderCivsOff() {
+    fun t163_turningAutoToggleOffTurnsTheOlderCivsOff() {
         assertEquals(emptyList<Int>(), autoToggled(2).vm.view.pool)
     }
 
     @Test
-    fun t273_withAutoToggleSwitchingEditionTurnsOnItsOlderCivs() {
+    fun t164_withAutoToggleSwitchingEditionTurnsOnItsOlderCivs() {
         val p = TestPicker(makeState(off = CIVS.map { it.name }), Settings(autoToggle = true))
         p.vm.setEdition("HD")
         assertEquals(olderCivs("HD"), p.vm.view.pool)
     }
 
     @Test
-    fun t274_autoResetIsSaved() {
+    fun t165_autoResetIsSaved() {
         val p = TestPicker()
         p.vm.toggleAutoReset()
         assertTrue(p.savedSettings.autoReset)

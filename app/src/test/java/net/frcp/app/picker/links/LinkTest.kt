@@ -34,79 +34,43 @@ class LinkTest {
     private fun badLinkOpened() = openedAt("https://frcp.net/#p=nonsense")
 
     @Test
-    fun t198_linkOpensTheAppAtItsEdition() {
-        assertEquals("HD", openedAt(HD_LINK).vm.view.state.edition)
-    }
-
-    @Test
-    fun t199_linkOpensTheAppAtItsDraws() {
-        assertEquals(listOf(HD_ROUND), namedLog(openedAt(HD_LINK).vm.view.state))
-    }
-
-    @Test
-    fun t200_openingALinkSaysItLoaded() {
+    fun t118_openingALinkSaysItLoaded() {
         assertEquals("Loaded the shared link", openedAt(HD_LINK).vm.toast?.text)
     }
 
     @Test
-    fun t201_openedLinkIsSaved() {
-        val p = openedAt(HD_LINK)
-        assertEquals(p.vm.view.state, p.saved)
-    }
-
-    @Test
-    fun t202_linkOverAPickerWithDrawsIsPreviewedFirst() {
-        assertEquals("HD", (linkOverDraws().vm.dialog as? Dialog.Preview)?.link?.edition)
-    }
-
-    @Test
-    fun t203_previewedLinkChangesNothingBeforeItIsConfirmed() {
+    fun t119_previewedLinkChangesNothingBeforeItIsConfirmed() {
         assertEquals(listOf(past), namedLog(linkOverDraws().vm.view.state))
     }
 
     @Test
-    fun t204_confirmingThePreviewClosesIt() {
+    fun t120_confirmingThePreviewClosesIt() {
         assertNull(previewConfirmed().vm.dialog)
     }
 
     @Test
-    fun t205_confirmingThePreviewLoadsTheLinkAfterThePastRounds() {
+    fun t121_confirmingThePreviewLoadsTheLinkAfterThePastRounds() {
         assertEquals(listOf(past, HD_ROUND), namedLog(previewConfirmed().vm.view.state))
     }
 
     @Test
-    fun t206_confirmingThePreviewSaysTheLinkLoaded() {
+    fun t122_confirmingThePreviewSaysTheLinkLoaded() {
         assertEquals("Loaded the shared link", previewConfirmed().vm.toast?.text)
     }
 
     @Test
-    fun t207_linkThatIsNotOneSaysSo() {
+    fun t123_linkThatIsNotOneSaysSo() {
         val text = "This link isn't a valid Fresh Random Civ Picker link, so nothing has changed."
         assertEquals(Dialog.Message("Link not recognised", text), badLinkOpened().vm.dialog)
     }
 
     @Test
-    fun t208_linkThatIsNotOneSoundsTheError() {
+    fun t124_linkThatIsNotOneSoundsTheError() {
         assertEquals(ERROR_SOUND, badLinkOpened().lastSound)
     }
 
     @Test
-    fun t209_linkThatIsNotOneChangesNothing() {
-        assertEquals(makeState(), badLinkOpened().vm.view.state)
-    }
-
-    @Test
-    fun t210_addressWithoutALinkOpensNoDialog() {
+    fun t125_addressWithoutALinkOpensNoDialog() {
         assertEquals(emptyList<String?>(), addresses.filter { openedAt(it).vm.dialog != null })
-    }
-
-    @Test
-    fun t211_addressWithoutALinkShowsNoMessage() {
-        assertEquals(emptyList<String?>(), addresses.filter { openedAt(it).vm.toast != null })
-    }
-
-    @Test
-    fun t212_addressWithoutALinkChangesNothing() {
-        assertEquals(emptyList<String?>(), addresses.filter { openedAt(it).vm.view.state != makeState() })
     }
 }

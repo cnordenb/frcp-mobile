@@ -31,6 +31,10 @@ swipe - a finger's stroke on the Draw tab: left draws, right undoes, up re-rolls
 drawn log - the Log tab's list of the draws, newest first, round by round
 remaining log - the Log tab's list of the civs of the civ pool not yet drawn this round
 DLC toggle - a control on the Pool tab that switches all civs of one DLC on or off
+civ tile - a civ on the Pool tab as its icon in a box above its name; a tap switches the civ on or off
+list view - the Pool tab showing its civs as a list of icons and names in three columns, shrunk to fit
+tile view - the Pool tab showing its civs as civ tiles, 3 to 8 to a row, in a grid that scrolls
+pinch - two fingers' stroke on the tile view: apart leaves fewer civ tiles to a row, together more
 page art - the app's own images of the parchment and its three tab strips, in app/src/main/assets/images/ui/
 atlas - one image that holds many icons side by side in cells, e.g. dlc_atlas.webp
 nine-slice - an image cut 3 by 3 so that it can frame a box of any size, as CSS border-image does

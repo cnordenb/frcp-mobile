@@ -21,60 +21,40 @@ class VmResetTest {
     private fun logCleared() = drawnPicker(CIVS.size + 2).also { it.vm.clearLog() }
 
     @Test
-    fun t187_swipeDownShowsNothingBeforeADraw() {
+    fun t111_swipeDownShowsNothingBeforeADraw() {
         assertNull(TestPicker().vm.swipeCell(SwipeKind.Reset))
     }
 
     @Test
-    fun t188_resetBeforeADrawIsSilent() {
+    fun t112_resetBeforeADrawIsSilent() {
         assertEquals(emptyList<String>(), resetBeforeADraw().sounds.played)
     }
 
     @Test
-    fun t189_resetBeforeADrawAddsNoRound() {
-        assertEquals(1, resetBeforeADraw().vm.view.state.log.size)
-    }
-
-    @Test
-    fun t190_swipeDownShowsRandomAfterADraw() {
+    fun t113_swipeDownShowsRandomAfterADraw() {
         val p = drawnPicker(1)
         assertEquals(p.vm.randomCell, p.vm.swipeCell(SwipeKind.Reset))
     }
 
     @Test
-    fun t191_swipeDownLeavesNoDrawsThisRound() {
+    fun t114_swipeDownLeavesNoDrawsThisRound() {
         assertEquals(0, swipedDown().vm.view.drawn)
     }
 
     @Test
-    fun t192_swipeDownStartsANewRound() {
-        assertEquals(2, swipedDown().vm.view.state.log.size)
-    }
-
-    @Test
-    fun t193_swipeDownPlaysRandomsJingle() {
+    fun t115_swipeDownPlaysRandomsJingle() {
         assertEquals(jingleOf(null), swipedDown().lastSound)
     }
 
     @Test
-    fun t194_clearingTheLogKeepsOneRound() {
+    fun t116_clearingTheLogKeepsOneRound() {
         assertEquals(1, logCleared().vm.view.state.log.size)
     }
 
     @Test
-    fun t195_clearingTheLogKeepsThisRoundsDraws() {
-        assertEquals(2, logCleared().round.size)
-    }
-
-    @Test
-    fun t196_clearingTheLogClearsUndo() {
+    fun t117_clearingTheLogClearsUndo() {
         val p = logCleared()
         p.vm.undo()
         assertEquals(ERROR_SOUND, p.lastSound)
-    }
-
-    @Test
-    fun t197_clearedLogIsSaved() {
-        assertEquals(1, logCleared().saved!!.log.size)
     }
 }

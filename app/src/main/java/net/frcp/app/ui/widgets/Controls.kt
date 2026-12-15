@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -128,6 +129,19 @@ fun CheckRow(
     ) {
         CheckBox(checked, pressed)
         Label(text, size = size, oneLine = true)
+    }
+}
+
+@Composable
+fun RadioRow(text: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
+    val atlas = LocalImages.current[Assets.ui("radio_button")]
+    Row(
+        modifier.selectable(selected, null, null, role = Role.RadioButton, onClick = onSelect),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(16.dp).drawBehind { drawCell(atlas, if (selected) 1 else 0, 2) })
+        Label(text, size = 14.sp, oneLine = true)
     }
 }
 

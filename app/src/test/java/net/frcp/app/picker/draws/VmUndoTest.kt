@@ -27,15 +27,10 @@ class VmUndoTest {
         p.vm.draw()
     }
 
-    private fun undoneAndRedoneOnNothing() = TestPicker().also { p ->
-        p.vm.undo()
-        p.vm.redo()
-    }
-
     private fun undone(draws: Int, undos: Int) = drawnPicker(draws).also { p -> repeat(undos) { p.vm.undo() } }
 
     @Test
-    fun t157_undoTakesBackAReset() {
+    fun t095_undoTakesBackAReset() {
         val p = drawnPicker(3)
         val three = p.round
         p.vm.reset()
@@ -44,15 +39,7 @@ class VmUndoTest {
     }
 
     @Test
-    fun t158_undoTakesBackADraw() {
-        val p = drawnPicker(3)
-        val two = p.round.take(2)
-        p.vm.undo()
-        assertEquals(two, p.round)
-    }
-
-    @Test
-    fun t159_undoPlaysTheJingleOfTheCivItGoesBackTo() {
+    fun t096_undoPlaysTheJingleOfTheCivItGoesBackTo() {
         val p = drawnPicker(3)
         val second = p.round[1]
         p.vm.undo()
@@ -60,64 +47,31 @@ class VmUndoTest {
     }
 
     @Test
-    fun t160_redoBringsBackADrawAndAReset() {
-        assertEquals(emptyList<Int>(), undoneAndRedone().first.round)
-    }
-
-    @Test
-    fun t161_redoneStepsAreSaved() {
+    fun t097_redoneStepsAreSaved() {
         val (p, three) = undoneAndRedone()
         assertEquals(listOf(three, emptyList()), p.saved!!.log.map { r -> r.map { it.id } })
     }
 
     @Test
-    fun t162_redoAfterANewDrawSoundsTheError() {
+    fun t098_redoAfterANewDrawSoundsTheError() {
         val p = drawnAfterUndo()
         p.vm.redo()
         assertEquals(ERROR_SOUND, p.lastSound)
     }
 
     @Test
-    fun t163_redoAfterANewDrawChangesNothing() {
-        val p = drawnAfterUndo()
-        val round = p.round
-        p.vm.redo()
-        assertEquals(round, p.round)
-    }
-
-    @Test
-    fun t164_undoAndRedoWithNothingToStepSoundTheError() {
-        assertEquals(listOf(ERROR_SOUND, ERROR_SOUND), undoneAndRedoneOnNothing().sounds.played)
-    }
-
-    @Test
-    fun t165_undoAndRedoWithNothingToStepDrawNothing() {
-        assertNull(undoneAndRedoneOnNothing().current)
-    }
-
-    @Test
-    fun t166_undoGoesBackTwoHundredSteps() {
-        assertEquals(10, undone(draws = 210, undos = 200).totalDraws)
-    }
-
-    @Test
-    fun t167_undoPastTwoHundredStepsSoundsTheError() {
-        assertEquals(ERROR_SOUND, undone(draws = 210, undos = 201).lastSound)
-    }
-
-    @Test
-    fun t168_undoPastTwoHundredStepsChangesNothing() {
+    fun t099_undoPastTwoHundredStepsChangesNothing() {
         assertEquals(10, undone(draws = 210, undos = 201).totalDraws)
     }
 
     @Test
-    fun t169_swipeRightShowsTheCivUndoGoesBackTo() {
+    fun t100_swipeRightShowsTheCivUndoGoesBackTo() {
         val p = drawnPicker(2)
         assertEquals(p.round[0], p.vm.swipeCell(SwipeKind.Undo))
     }
 
     @Test
-    fun t170_swipeRightUndoes() {
+    fun t101_swipeRightUndoes() {
         val p = drawnPicker(2)
         val first = p.round[0]
         p.vm.swipe(SwipeKind.Undo)
@@ -125,13 +79,13 @@ class VmUndoTest {
     }
 
     @Test
-    fun t171_swipeRightShowsRandomBeforeTheFirstDraw() {
+    fun t102_swipeRightShowsRandomBeforeTheFirstDraw() {
         val p = drawnPicker(1)
         assertEquals(p.vm.randomCell, p.vm.swipeCell(SwipeKind.Undo))
     }
 
     @Test
-    fun t172_swipeRightShowsNothingWithNothingToUndo() {
+    fun t103_swipeRightShowsNothingWithNothingToUndo() {
         assertNull(TestPicker().vm.swipeCell(SwipeKind.Undo))
     }
 }

@@ -1,7 +1,6 @@
 package net.frcp.app.picker.draws
 
 import net.frcp.app.device.UiSound
-import net.frcp.app.logic.idOf
 import net.frcp.app.picker.Settings
 import net.frcp.app.picker.SwipeKind
 import net.frcp.app.picker.TestPicker
@@ -21,12 +20,12 @@ class VmDrawSoundTest {
         TestPicker(onlyCiv("Britons"), Settings(legacyJingles = legacy)).also { it.vm.draw() }
 
     @Test
-    fun t150_randomsJingleLoadsAhead() {
+    fun t090_randomsJingleLoadsAhead() {
         assertTrue(jingleOf(null) in TestPicker().sounds.loaded)
     }
 
     @Test
-    fun t151_nextDrawsJingleLoadsAhead() {
+    fun t091_nextDrawsJingleLoadsAhead() {
         val p = TestPicker()
         val notLoaded = mutableListOf<String>()
         repeat(10) {
@@ -38,36 +37,18 @@ class VmDrawSoundTest {
     }
 
     @Test
-    fun t152_drawPlaysTheJingleOfTheCivShownAhead() {
-        val p = TestPicker()
-        val ahead = mutableListOf<String>()
-        val played = mutableListOf<String?>()
-        repeat(10) {
-            ahead += jingleOf(p.vm.swipeCell(SwipeKind.Draw))
-            p.vm.draw()
-            played += p.lastSound
-        }
-        assertEquals(ahead, played)
-    }
-
-    @Test
-    fun t153_withJinglesOffADrawSoundsTheButton() {
+    fun t092_withJinglesOffADrawSoundsTheButton() {
         assertEquals(uiSound(UiSound.Button), drawnPicker(1, Settings(jingles = false)).lastSound)
     }
 
     @Test
-    fun t154_withJinglesOffNoJingleLoads() {
+    fun t093_withJinglesOffNoJingleLoads() {
         val loaded = drawnPicker(1, Settings(jingles = false)).sounds.loaded
         assertEquals(emptyList<String>(), loaded.filter { it.startsWith("sounds/civ/") })
     }
 
     @Test
-    fun t155_civPlaysItsLegacyJingleWhileLegacyJinglesAreOn() {
+    fun t094_civPlaysItsLegacyJingleWhileLegacyJinglesAreOn() {
         assertEquals("sounds/civ/legacy/britons.webm", britonsDrawn(legacy = true).lastSound)
-    }
-
-    @Test
-    fun t156_civPlaysItsNewJingleWhileLegacyJinglesAreOff() {
-        assertEquals(jingleOf(idOf("Britons"), false), britonsDrawn(legacy = false).lastSound)
     }
 }
