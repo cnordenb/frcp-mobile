@@ -23,15 +23,12 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import net.frcp.app.logic.Civ
-import net.frcp.app.logic.Draw
-import net.frcp.app.logic.Edition
 import net.frcp.app.picker.PickerViewModel
 import net.frcp.app.picker.Settings
 import net.frcp.app.ui.Ink
 import net.frcp.app.ui.Label
+import net.frcp.app.ui.bit
 import net.frcp.app.ui.widgets.CheckRow
-import net.frcp.app.ui.widgets.ParchmentDropdown
 import net.frcp.app.ui.widgets.ParchmentSlider
 import net.frcp.app.ui.widgets.RadioRow
 
@@ -42,42 +39,25 @@ private val JINGLE_TYPES = listOf("Definitive Edition", "Legacy")
 @Composable
 fun OptionsDialog(vm: PickerViewModel) {
     val s = vm.settings
-    val n = vm.view.pool.size
     ParchmentDialog("Options", vm::closeDialog, { DialogButton("OK", vm::closeDialog) }) {
         Fieldset("Display") {
             Option(vm, "Show civ name", s.showName) { copy(showName = !showName) }
             Option(vm, "Show civ icon", s.showIcon) { copy(showIcon = !showIcon) }
             Option(vm, "Show round counter", s.showCounter) { copy(showCounter = !showCounter) }
-            PoolViewOption(vm, s.poolTiles)
+            RadioOption("Pool tab view", POOL_VIEWS, s.poolTiles.bit()) {
+                vm.toggleSetting { copy(poolTiles = it == 1) }
+            }
             Label("Civ tiles per row: ${s.tilesARow}", size = 14.sp)
             ParchmentSlider(s.tilesARow, Settings.TILES_FEWEST, Settings.TILES_MOST, s.poolTiles, vm::setTilesARow, {})
         }
         Fieldset("Sound") {
             OptionRow("Enable civ jingles", s.jingles) { vm.setJingles(!s.jingles) }
-            Row(
-                Modifier.heightIn(min = 40.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Label("Jingle type", size = 14.sp)
-                val type = if (s.legacyJingles) 1 else 0
-                ParchmentDropdown(JINGLE_TYPES, type, s.jingles, { vm.setLegacyJingles(it == 1) })
+            RadioOption("Jingle type", JINGLE_TYPES, s.legacyJingles.bit(), s.jingles) {
+                vm.setLegacyJingles(it == 1)
             }
             OptionRow("Enable UI sounds", s.uiSounds) { vm.setUiSounds(!s.uiSounds) }
         }
-        Fieldset("Continuous freshness") {
-            Option(vm, "Enable continuous freshness", s.fresh) { copy(fresh = !fresh) }
-            val max = vm.logic.freshMax(n)
-            val value = vm.logic.freshLimit(n, s.freshN)
-            val civs = if (value == 1) "civ" else "civs"
-            val most = if (value == max) " (the most)" else ""
-            Label(
-                if (n < 2) "Needs at least 2 civs in the pool" else "Exclude the last $value $civs$most",
-                size = 14.sp,
-            )
-            ParchmentSlider(value, 1, max, s.fresh && n >= 2, { vm.setFreshN(it, max) }, vm::freshNSettled)
-            Label("When a round ends, these civs sit out the first draws of the next round.", color = Ink.Brown)
-        }
+        Fieldset("Continuous freshness") { FreshnessOptions(vm) }
         Fieldset("When the app opens") {
             Option(vm, "Draw a civ", s.drawOnLoad) { copy(drawOnLoad = !drawOnLoad) }
             Option(vm, "Start a new round", s.newRoundOnVisit) { copy(newRoundOnVisit = !newRoundOnVisit) }
@@ -87,20 +67,45 @@ fun OptionsDialog(vm: PickerViewModel) {
 }
 
 @Composable
-private fun PoolViewOption(vm: PickerViewModel, tiles: Boolean) {
+private fun RadioOption(
+    text: String,
+    choices: List<String>,
+    chosen: Int,
+    enabled: Boolean = true,
+    onChoose: (Int) -> Unit,
+) {
+    Label(text, size = 14.sp)
     Row(
         Modifier.heightIn(min = 36.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Label("Pool tab view", size = 14.sp)
-        POOL_VIEWS.forEachIndexed { i, view ->
-            val asTiles = i == 1
-            val select = { if (tiles != asTiles) vm.toggleSetting { copy(poolTiles = asTiles) } }
-            RadioRow(view, tiles == asTiles, select, Modifier.heightIn(min = 36.dp))
+        choices.forEachIndexed { i, choice ->
+            val choose = { if (i != chosen) onChoose(i) }
+            RadioRow(choice, i == chosen, choose, Modifier.heightIn(min = 36.dp), enabled)
         }
     }
 }
+
+@Composable
+private fun FreshnessOptions(vm: PickerViewModel) {
+    val s = vm.settings
+    val n = vm.view.pool.size
+    Option(vm, "Enable continuous freshness", s.fresh) { copy(fresh = !fresh) }
+    val max = vm.logic.freshMax(n)
+    val value = vm.logic.freshLimit(n, s.freshN)
+    Label(freshText(n, value, max), size = 14.sp)
+    ParchmentSlider(value, 1, max, s.fresh && n >= 2, { vm.setFreshN(it, max) }, vm::freshNSettled)
+    Label("When a round ends, these civs sit out the first draws of the next round.", color = Ink.Brown)
+}
+
+private fun freshText(n: Int, value: Int, max: Int) =
+    if (n < 2) "Needs at least 2 civs in the pool"
+    else "Exclude the last $value ${civWord(value)}${mostNote(value, max)}"
+
+private fun civWord(count: Int) = if (count == 1) "civ" else "civs"
+
+private fun mostNote(value: Int, max: Int) = if (value == max) " (the most)" else ""
 
 @Composable
 private fun OptionRow(text: String, checked: Boolean, onToggle: () -> Unit) =

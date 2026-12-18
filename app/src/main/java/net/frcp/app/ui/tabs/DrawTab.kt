@@ -41,8 +41,6 @@ private val SWIPE_HINTS =
 
 @Composable
 fun DrawTab(vm: PickerViewModel, pageTop: Dp, swipeAllowed: () -> Boolean) {
-    val view = vm.view
-    val settings = vm.settings
     val look = remember { SwipeLook() }
     val scope = rememberCoroutineScope()
     val tracker = remember { SwipeTracker(vm, look, scope, swipeAllowed) }
@@ -57,17 +55,10 @@ fun DrawTab(vm: PickerViewModel, pageTop: Dp, swipeAllowed: () -> Boolean) {
             Modifier.fillMaxSize().padding(top = 10.dp + pageTop, bottom = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.CenterStart) {
-                val counter = "${view.drawn}/${view.pool.size}"
-                if (settings.showCounter) Label(counter, Modifier.offset(5.dp, 5.dp), bold = true)
-            }
+            Box(Modifier.fillMaxWidth().height(40.dp), contentAlignment = Alignment.CenterStart) { Counter(vm) }
             Spacer(Modifier.weight(1f))
-            if (settings.showIcon) {
-                SwipeIcons(vm, look) { tracker.icon = it }
-                Spacer(Modifier.height(6.dp))
-            }
-            val name = view.flash ?: view.current?.name ?: "?"
-            if (settings.showName) Label(name, size = 20.sp, bold = true, align = TextAlign.Center)
+            IconSlot(vm, look, tracker)
+            CivName(vm)
             Spacer(Modifier.weight(1f))
             for (hint in SWIPE_HINTS) Label(hint, color = Ink.Brown, align = TextAlign.Center, lineHeight = 22.sp)
         }
@@ -84,11 +75,29 @@ private fun Modifier.swipeActions(vm: PickerViewModel) = semantics {
 }
 
 @Composable
+private fun Counter(vm: PickerViewModel) {
+    val counter = "${vm.view.drawn}/${vm.view.pool.size}"
+    if (vm.settings.showCounter) Label(counter, Modifier.offset(5.dp, 5.dp), bold = true)
+}
+
+@Composable
+private fun IconSlot(vm: PickerViewModel, look: SwipeLook, tracker: SwipeTracker) {
+    if (!vm.settings.showIcon) return
+    SwipeIcons(vm, look) { tracker.icon = it }
+    Spacer(Modifier.height(6.dp))
+}
+
+@Composable
+private fun CivName(vm: PickerViewModel) {
+    if (vm.settings.showName) Label(vm.view.name, size = 20.sp, bold = true, align = TextAlign.Center)
+}
+
+@Composable
 private fun SwipeIcons(vm: PickerViewModel, look: SwipeLook, onPlaced: (Rect) -> Unit) {
-    val current = vm.view.current
+    val view = vm.view
     Box(Modifier.size(144.dp).onGloballyPositioned { onPlaced(it.boundsInRoot()) }) {
         CivIcon(
-            vm, vm.iconCell(current?.id),
+            vm, vm.currentCell(),
             Modifier
                 .graphicsLayer {
                     translationX = look.iconX
@@ -96,19 +105,23 @@ private fun SwipeIcons(vm: PickerViewModel, look: SwipeLook, onPlaced: (Rect) ->
                     alpha = look.iconAlpha
                 }
                 .clickable(null, null, role = Role.Button, onClick = vm::playJingle)
-                .semantics { contentDescription = "${current?.name ?: "Random"}: play the jingle" },
+                .semantics { contentDescription = view.iconLabel },
         )
-        if (look.ghostShown) {
-            CivIcon(
-                vm, look.ghostCell,
-                Modifier.graphicsLayer {
-                    translationX = look.ghostX
-                    translationY = look.ghostY
-                    alpha = look.ghostAlpha
-                },
-            )
-        }
+        Ghost(vm, look)
     }
+}
+
+@Composable
+private fun Ghost(vm: PickerViewModel, look: SwipeLook) {
+    if (!look.ghostShown) return
+    CivIcon(
+        vm, look.ghostCell,
+        Modifier.graphicsLayer {
+            translationX = look.ghostX
+            translationY = look.ghostY
+            alpha = look.ghostAlpha
+        },
+    )
 }
 
 @Composable

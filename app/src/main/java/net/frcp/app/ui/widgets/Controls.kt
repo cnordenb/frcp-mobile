@@ -17,8 +17,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -35,11 +39,23 @@ import net.frcp.app.ui.Grayscale
 import net.frcp.app.ui.Ink
 import net.frcp.app.ui.Label
 import net.frcp.app.ui.LocalImages
+import net.frcp.app.ui.bit
 import net.frcp.app.ui.drawCell
 import net.frcp.app.ui.drawPart
 import kotlin.math.roundToInt
 
 fun Modifier.image(image: ImageBitmap) = drawBehind { drawPart(image, 0, 0, image.width, image.height) }
+
+fun Modifier.enabledLook(enabled: Boolean) = alpha(if (enabled) 1f else 0.55f)
+
+fun pressShift(pressed: Boolean) = if (pressed) 1.dp else 0.dp
+
+private class ButtonLook(val image: String, val text: Color)
+
+private fun buttonLook(pressed: Boolean) =
+    if (pressed) ButtonLook("button_pressed", Ink.ButtonPressed) else ButtonLook("button", Ink.ButtonText)
+
+private fun woodImage(look: Boolean) = if (look) "button_pressed_9slice" else "button_9slice"
 
 @Composable
 fun ParchmentButton(
@@ -51,16 +67,16 @@ fun ParchmentButton(
     val images = LocalImages.current
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
+    val look = buttonLook(pressed)
     Box(
         modifier
             .size(size)
-            .image(images[Assets.ui(if (pressed) "button_pressed" else "button")])
+            .image(images[Assets.ui(look.image)])
             .clickable(source, null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        val shift = if (pressed) 1.dp else 0.dp
-        val color = if (pressed) Ink.ButtonPressed else Ink.ButtonText
-        Label(text, Modifier.offset(shift, -shift), size = 14.sp, color = color, oneLine = true)
+        val shift = pressShift(pressed)
+        Label(text, Modifier.offset(shift, -shift), size = 14.sp, color = look.text, oneLine = true)
     }
 }
 
@@ -78,7 +94,7 @@ fun WoodButton(
     val look = pressed || down
     Box(
         modifier
-            .nineSlice(images.nineSlice(Assets.ui(if (look) "button_pressed_9slice" else "button_9slice"), 6), 6.dp)
+            .nineSlice(images.nineSlice(Assets.ui(woodImage(look)), 6), 6.dp)
             .clickable(source, null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -89,9 +105,10 @@ fun WoodButton(
 fun ShareButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val icon = LocalImages.current[Assets.ui("share_icon")]
     WoodButton(description, onClick, modifier.size(37.dp)) { pressed ->
+        val shift = pressShift(pressed)
         Box(
             Modifier.size(28.dp).drawBehind {
-                translate(if (pressed) 1.dp.toPx() else 0f, if (pressed) -1.dp.toPx() else 0f) {
+                translate(shift.toPx(), -shift.toPx()) {
                     drawPart(icon, 0, 0, icon.width, icon.height)
                 }
             },
@@ -103,10 +120,7 @@ fun ShareButton(description: String, onClick: () -> Unit, modifier: Modifier = M
 fun CheckBox(checked: Boolean, pressed: Boolean, size: Dp = 16.dp) {
     val atlas = LocalImages.current[Assets.ui("checkbox")]
     Box(
-        Modifier.size(size).drawBehind {
-            val cell = atlas.width / 2
-            drawPart(atlas, if (pressed) cell else 0, if (checked) cell else 0, cell, cell)
-        },
+        Modifier.size(size).drawBehind { drawCell(atlas, 2 * checked.bit() + pressed.bit(), 2) },
     )
 }
 
@@ -133,14 +147,22 @@ fun CheckRow(
 }
 
 @Composable
-fun RadioRow(text: String, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
+fun RadioRow(
+    text: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     val atlas = LocalImages.current[Assets.ui("radio_button")]
     Row(
-        modifier.selectable(selected, null, null, role = Role.RadioButton, onClick = onSelect),
+        modifier
+            .enabledLook(enabled)
+            .selectable(selected, null, null, enabled, Role.RadioButton, onSelect),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(16.dp).drawBehind { drawCell(atlas, if (selected) 1 else 0, 2) })
+        Box(Modifier.size(16.dp).drawBehind { drawCell(atlas, selected.bit(), 2) })
         Label(text, size = 14.sp, oneLine = true)
     }
 }
@@ -150,14 +172,19 @@ fun ToggleIcon(image: ImageBitmap, on: Boolean, size: Dp, cell: Int? = null, col
     val cross = LocalImages.current[Assets.ui("off")]
     Box(
         Modifier.size(size).drawBehind {
-            val filter = if (on) null else Grayscale
-            if (cell == null) drawPart(image, 0, 0, image.width, image.height, colorFilter = filter)
-            else drawCell(image, cell, cols, colorFilter = filter)
-            if (!on) {
-                val side = (this.size.width * 0.9f).roundToInt()
-                val at = ((this.size.width - side) / 2).roundToInt()
-                drawPart(cross, 0, 0, cross.width, cross.height, IntOffset(at, at), IntSize(side, side))
-            }
+            drawIcon(image, cell, cols, Grayscale.takeUnless { on })
+            if (!on) drawCross(cross)
         },
     )
+}
+
+private fun DrawScope.drawIcon(image: ImageBitmap, cell: Int?, cols: Int, filter: ColorFilter?) {
+    if (cell == null) drawPart(image, 0, 0, image.width, image.height, colorFilter = filter)
+    else drawCell(image, cell, cols, colorFilter = filter)
+}
+
+fun DrawScope.drawCross(cross: ImageBitmap) {
+    val side = (size.width * 0.9f).roundToInt()
+    val at = ((size.width - side) / 2).roundToInt()
+    drawPart(cross, 0, 0, cross.width, cross.height, IntOffset(at, at), IntSize(side, side))
 }

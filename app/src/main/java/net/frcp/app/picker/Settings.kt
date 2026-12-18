@@ -1,6 +1,7 @@
 package net.frcp.app.picker
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -56,11 +57,7 @@ data class Settings(
         fun parse(raw: String?): Settings {
             val d = Settings()
             val data = raw?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonObject ?: return d
-            fun bool(key: String, default: Boolean) =
-                (data[key] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: default
-            fun number(key: String) = (data[key] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
-            val n = number("freshN")
-            val tiles = number("tilesARow")?.takeIf { it % 1.0 == 0.0 }
+            fun bool(key: String, default: Boolean) = primitive(data[key])?.booleanOrNull ?: default
             return Settings(
                 showName = bool("showName", d.showName),
                 showIcon = bool("showIcon", d.showIcon),
@@ -71,17 +68,24 @@ data class Settings(
                 drawOnLoad = bool("drawOnLoad", d.drawOnLoad),
                 newRoundOnVisit = bool("newRoundOnVisit", d.newRoundOnVisit),
                 fresh = bool("fresh", d.fresh),
-                freshN = when {
-                    n == null -> d.freshN
-                    n % 1.0 != 0.0 || n < 1 -> 1
-                    else -> n.coerceAtMost(FRESH_MOST.toDouble()).toInt()
-                },
+                freshN = freshNOf(primitive(data["freshN"])?.doubleOrNull) ?: d.freshN,
                 showRemaining = bool("showRemaining", d.showRemaining),
                 autoReset = bool("autoReset", d.autoReset),
                 autoToggle = bool("autoToggle", d.autoToggle),
                 poolTiles = bool("poolTiles", d.poolTiles),
-                tilesARow = tiles?.coerceIn(TILES_FEWEST.toDouble(), TILES_MOST.toDouble())?.toInt() ?: d.tilesARow,
+                tilesARow = tilesOf(primitive(data["tilesARow"])?.doubleOrNull) ?: d.tilesARow,
             )
         }
+
+        private fun primitive(e: JsonElement?) = (e as? JsonPrimitive)?.takeIf { !it.isString }
+
+        private fun freshNOf(n: Double?): Int? = when {
+            n == null -> null
+            n % 1.0 != 0.0 || n < 1 -> 1
+            else -> n.coerceAtMost(FRESH_MOST.toDouble()).toInt()
+        }
+
+        private fun tilesOf(n: Double?) =
+            n?.takeIf { it % 1.0 == 0.0 }?.coerceIn(TILES_FEWEST.toDouble(), TILES_MOST.toDouble())?.toInt()
     }
 }

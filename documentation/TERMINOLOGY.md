@@ -42,3 +42,6 @@ view model - the class PickerViewModel, which holds the picker's state and carri
 stand-in - a class the tests use in place of the phone's storage, sounds or files, e.g. MemoryStore
 fixture - a file of test data copied from the web version, in app/src/test/resources/fixtures/
 sync task - one of the Gradle tasks syncWebAssets and syncWebTestFixtures, which copy files from the web version
+coverage - which lines of the code the tests run, as the build writes it when run with -PfrcpCoverage
+CRAP score - crapper's measure of a function's risk, from how many ways it can branch and its coverage
+mutant - a copy of the code with one small change, e.g. < made <=, which a test must notice by failing

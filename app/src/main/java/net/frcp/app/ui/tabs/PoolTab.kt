@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +43,7 @@ import net.frcp.app.logic.PickerState
 import net.frcp.app.picker.PickerViewModel
 import net.frcp.app.ui.Label
 import net.frcp.app.ui.LocalImages
+import net.frcp.app.ui.bit
 import net.frcp.app.ui.drawCell
 import net.frcp.app.ui.drawPart
 import net.frcp.app.ui.widgets.CheckRow
@@ -49,7 +51,7 @@ import net.frcp.app.ui.widgets.ParchmentButton
 import net.frcp.app.ui.widgets.ShareButton
 import net.frcp.app.ui.widgets.ToggleIcon
 
-internal val HIDDEN_DLC_TOGGLES = setOf("west", "dukes", "india")
+internal val HIDDEN_DLC_TOGGLES = setOf("west", "dukes", "india", "khans")
 
 private const val LIST_COLUMNS = 3
 
@@ -128,15 +130,15 @@ private fun DlcToggles(vm: PickerViewModel, info: Edition) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         for (pair in shownDlcToggles(info).chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                for (dlc in pair) {
-                    val on = logic.civs.any { it.dlc == dlc && logic.inEdition(it, state.edition) && state.isOn(it.id) }
+                pair.forEach { dlc ->
+                    val on = logic.dlcOn(state, dlc)
                     val name = logic.dlcs.getValue(dlc).name
                     val cell = 3 * logic.editions.size + dlcIcons.indexOf(dlc)
                     Toggle(name, on, { vm.toggleDlc(dlc) }, Modifier.weight(1f).height(rowHeight), info.toggleGap.dp) {
                         ToggleIcon(dlcAtlas, on, info.toggleSize.dp, cell, Assets.DLC_ATLAS_COLS)
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                repeat(2 - pair.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -146,27 +148,30 @@ private fun DlcToggles(vm: PickerViewModel, info: Edition) {
 private fun ColumnScope.CivList(vm: PickerViewModel) {
     val logic = vm.logic
     val state = vm.view.state
-    val images = LocalImages.current
     val civRows = remember(logic, state.edition) { civGrid(logic, state.edition, LIST_COLUMNS) }
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val scale = minOf(1f, maxHeight / (CIV_ROW * civRows.size))
-        Column {
-            for (row in civRows) {
-                Row(Modifier.height(CIV_ROW * scale), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (c in row) {
-                        if (c != null) {
-                            val icon = images[Assets.civIcon(c.file)]
-                            val cell = Modifier.weight(1f).fillMaxHeight()
-                            CivToggle(c, state.isOn(c.id), icon, scale, { vm.toggleCiv(c.id) }, cell)
-                        } else {
-                            Spacer(Modifier.weight(1f))
-                        }
-                    }
-                    repeat(LIST_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-        }
+        Column { for (row in civRows) CivListRow(vm, row, scale) }
     }
+}
+
+@Composable
+private fun CivListRow(vm: PickerViewModel, row: List<Civ?>, scale: Float) {
+    Row(Modifier.height(CIV_ROW * scale), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (c in row) CivListCell(vm, c, scale)
+        repeat(LIST_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun RowScope.CivListCell(vm: PickerViewModel, c: Civ?, scale: Float) {
+    if (c == null) {
+        Spacer(Modifier.weight(1f))
+        return
+    }
+    val icon = LocalImages.current[Assets.civIcon(c.file)]
+    val cell = Modifier.weight(1f).fillMaxHeight()
+    CivToggle(c, vm.view.state.isOn(c.id), icon, scale, { vm.toggleCiv(c.id) }, cell)
 }
 
 @Composable
@@ -179,7 +184,7 @@ private fun EditionRow(index: Int, text: String, selected: Boolean, onClick: () 
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val cell = 3 * index + if (pressed || selected) 2 else 0
+        val cell = 3 * index + 2 * (pressed || selected).bit()
         Box(Modifier.size(28.dp).drawBehind { drawCell(atlas, cell, Assets.DLC_ATLAS_COLS) })
         Label(text, bold = selected, oneLine = true)
     }

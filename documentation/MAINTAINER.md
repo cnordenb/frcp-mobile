@@ -77,7 +77,7 @@ a computer without a phone.
 | `app/src/main/java/net/frcp/app/ui/` | The screen: `AppScreen.kt`, `TabBar.kt` (the page art's measures), `Images.kt`, `Theme.kt`. |
 | `app/src/main/java/net/frcp/app/ui/tabs/` | The three tabs: `DrawTab.kt` with `SwipeGesture.kt`, `LogTab.kt` with `LogPanel.kt` and `LogScrollBar.kt`, `PoolTab.kt` with `CivTiles.kt` (the tile view). |
 | `app/src/main/java/net/frcp/app/ui/menu/` | `MainMenu.kt`, `Dialogs.kt`, `OptionsDialog.kt`. |
-| `app/src/main/java/net/frcp/app/ui/widgets/` | Buttons, checkboxes, radio buttons and icons in `Controls.kt`; the slider, dropdown and text field in `Inputs.kt`. |
+| `app/src/main/java/net/frcp/app/ui/widgets/` | Buttons, checkboxes, radio buttons and icons in `Controls.kt`; the slider and text field in `Inputs.kt`. |
 | `app/src/main/assets/` | `data.json`, the images and the sounds. All but the civ icons, the page art, the radio button, the civ tile's box and the font are copies of the web version's. |
 | `app/src/main/res/` | The app's icon, name and window theme. |
 | `app/src/main/AndroidManifest.xml` | Declares the one screen, portrait only, and that `https://frcp.net/` links open in the app. |
@@ -319,8 +319,8 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
   8 to a row it is too small to read; the icon tells the civ.
 - Every civ keeps its place in the alphabetical order of all civs, so civs newer than the chosen edition leave empty
   cells and no civ moves when the edition changes (`civGrid`).
-- `HIDDEN_DLC_TOGGLES` names the DLC toggles left out to make room for the civ tiles: west, dukes and india. Their civs
-  still toggle one by one. To make more room, add a DLC's key from `data.json` there.
+- `HIDDEN_DLC_TOGGLES` names the DLC toggles left out to make room for the civ tiles: west, dukes, india and khans.
+  Their civs still toggle one by one. To make more room, add a DLC's key from `data.json` there.
 - An edition's row shows its icon from the DLC atlas, in the pressed look while pressed or chosen.
 
 ### The menu and the dialogs
@@ -334,7 +334,8 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
   out only when there are 12 or fewer.
 - The options (`OptionsDialog.kt`) are display, sound, continuous freshness and what happens when the app opens.
   Under display, two radio buttons (`RadioRow`) choose list view or tile view, and a slider sets the civ tiles to a
-  row, as a pinch does, for whoever cannot pinch.
+  row, as a pinch does, for whoever cannot pinch. Under sound, two radio buttons choose the jingle type; they are
+  greyed out while jingles are off. Each pair of radio buttons sits on a line under its label (`RadioOption`).
   Jingles, UI sounds and the jingle type have actions of their own in the view model, because they also play a sound.
 
 ### Tests
@@ -384,7 +385,16 @@ Most of accessibility cannot be tested. `.github/ACCESSIBILITY.md` lists every s
 marked **human verification required** you check yourself, by using the interface as the item says, whenever a change
 touches what the item is about. Mark each `[x]` when it holds.
 
-AI agents write code by `ub-mode` only when asked: its tools, crapper, dryer and mutator, do not support Kotlin.
+AI agents write code by `ub-mode` only when asked. Its tools, crapper, dryer and mutator, read Kotlin, and crapper and
+mutator need to know which lines the tests run. The build writes that only when asked:
+
+```
+./gradlew -PfrcpCoverage createDebugUnitTestCoverageReport
+```
+
+Then run each tool from the project's folder with `--use-existing-coverage`, such as
+`../crapper/crapper --use-existing-coverage`. Code the tests cannot run on a computer, the screen and the phone's
+side, counts as untested, so its functions are kept small.
 
 ### Rules for changing the code
 

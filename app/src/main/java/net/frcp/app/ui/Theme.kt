@@ -50,13 +50,17 @@ fun textStyle(
 ) = TextStyle(
     fontFamily = FontFamily.Serif,
     fontSize = size,
-    fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
-    fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
-    textDecoration = if (strike) TextDecoration.LineThrough else null,
+    fontWeight = weight(bold),
+    fontStyle = slant(italic),
+    textDecoration = TextDecoration.LineThrough.takeIf { strike },
     color = color,
     textAlign = align,
     lineHeight = lineHeight,
 )
+
+private fun weight(bold: Boolean) = if (bold) FontWeight.SemiBold else FontWeight.Normal
+
+private fun slant(italic: Boolean) = if (italic) FontStyle.Italic else FontStyle.Normal
 
 @Composable
 fun Label(

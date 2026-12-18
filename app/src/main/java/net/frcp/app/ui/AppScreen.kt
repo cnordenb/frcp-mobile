@@ -2,10 +2,13 @@ package net.frcp.app.ui
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -69,6 +72,27 @@ import net.frcp.app.ui.tabs.PoolTab
 
 private class MenuPress {
     var closedMenu = false
+
+    fun press(vm: PickerViewModel, outside: Boolean) {
+        closedMenu = vm.menuOpen && outside
+    }
+
+    fun allowsSwipe(vm: PickerViewModel) = !closedMenu && !vm.menuOpen
+}
+
+private fun closeMenuIfPressed(vm: PickerViewModel, press: MenuPress) {
+    if (press.closedMenu) vm.closeMenu()
+}
+
+private fun activityWindow(view: View) = (view.context as? Activity)?.window
+
+@Composable
+private fun NavBarIcons(underNavBar: Boolean) {
+    val view = LocalView.current
+    SideEffect {
+        val window = activityWindow(view)
+        if (window != null) WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = underNavBar
+    }
 }
 
 @Composable
@@ -78,11 +102,7 @@ fun AppScreen(vm: PickerViewModel) {
         var menuBounds by remember { mutableStateOf(Rect.Zero) }
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
         val underNavBar = WindowInsets.tappableElement.getBottom(LocalDensity.current) == 0
-        val view = LocalView.current
-        SideEffect {
-            val window = (view.context as? Activity)?.window ?: return@SideEffect
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = underNavBar
-        }
+        NavBarIcons(underNavBar)
         BackHandler(enabled = vm.menuOpen, onBack = vm::closeMenu)
         Box(
             Modifier
@@ -91,8 +111,8 @@ fun AppScreen(vm: PickerViewModel) {
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        press.closedMenu = vm.menuOpen && !menuBounds.contains(down.position)
-                        if (press.closedMenu) vm.closeMenu()
+                        press.press(vm, !menuBounds.contains(down.position))
+                        closeMenuIfPressed(vm, press)
                     }
                 },
         ) {
@@ -102,9 +122,7 @@ fun AppScreen(vm: PickerViewModel) {
                 val top = max(page.top, statusBar)
                 Box(Modifier.fillMaxSize().pageArt(vm.images, vm.tab))
                 val withinBorder = Modifier.padding(start = page.left, end = page.right, bottom = page.bottom)
-                Tabs(vm, top, Modifier.fillMaxSize().then(withinBorder)) {
-                    !press.closedMenu && !vm.menuOpen
-                }
+                Tabs(vm, top, Modifier.fillMaxSize().then(withinBorder)) { press.allowsSwipe(vm) }
                 page.TabBar(vm)
                 MainMenu(
                     vm,
@@ -128,22 +146,23 @@ private fun Tabs(vm: PickerViewModel, pageTop: Dp, modifier: Modifier, swipeAllo
         repeat(2) { withFrameNanos { } }
         built = true
     }
+    val tabs = listOf<@Composable () -> Unit>(
+        { DrawTab(vm, pageTop, swipeAllowed) },
+        { LogTab(vm, pageTop) },
+        { PoolTab(vm, pageTop) },
+    )
     Box(modifier) {
-        for (i in 0..2) {
-            key(i) {
-                val shown = i == vm.tab
-                if (shown || built) {
-                    Box(Modifier.fillMaxSize().then(if (shown) Modifier else Unplaced)) {
-                        when (i) {
-                            0 -> DrawTab(vm, pageTop, swipeAllowed)
-                            1 -> LogTab(vm, pageTop)
-                            else -> PoolTab(vm, pageTop)
-                        }
-                    }
-                }
-            }
-        }
+        tabs.forEachIndexed { i, tab -> key(i) { TabSlot(i == vm.tab, built, tab) } }
     }
+}
+
+private fun made(shown: Boolean, built: Boolean) = shown || built
+
+private fun Modifier.placed(shown: Boolean) = if (shown) this else then(Unplaced)
+
+@Composable
+private fun TabSlot(shown: Boolean, built: Boolean, tab: @Composable () -> Unit) {
+    if (made(shown, built)) Box(Modifier.fillMaxSize().placed(shown)) { tab() }
 }
 
 private val Unplaced = Modifier.layout { measurable, constraints ->
@@ -153,15 +172,28 @@ private val Unplaced = Modifier.layout { measurable, constraints ->
 
 @Composable
 private fun ToastView(toast: Toast?, modifier: Modifier) {
+    val alpha by animateFloatAsState(toastAlpha(toastShown(toast)), tween(150), label = "toast")
+    if (toast != null) ToastBox(toast, alpha, modifier)
+}
+
+@Composable
+private fun toastShown(toast: Toast?): Boolean {
     var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(toast) {
-        if (toast == null) return@LaunchedEffect
-        shown = true
-        delay(2200)
-        shown = false
-    }
-    val alpha by animateFloatAsState(if (shown) 1f else 0f, tween(150), label = "toast")
-    if (toast == null || alpha == 0f) return
+    LaunchedEffect(toast) { if (toast != null) flash { shown = it } }
+    return shown
+}
+
+private suspend fun flash(show: (Boolean) -> Unit) {
+    show(true)
+    delay(2200)
+    show(false)
+}
+
+private fun toastAlpha(shown: Boolean) = if (shown) 1f else 0f
+
+@Composable
+private fun ToastBox(toast: Toast, alpha: Float, modifier: Modifier) {
+    if (alpha == 0f) return
     Box(
         modifier
             .alpha(alpha)
@@ -180,18 +212,27 @@ private fun Effects(vm: PickerViewModel) {
     LaunchedEffect(vm) {
         vm.effects.collect { e ->
             try {
-                when (e) {
-                    is Effect.OpenUrl -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.url)))
-                    is Effect.Share -> {
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, e.text)
-                        context.startActivity(Intent.createChooser(send, null))
-                    }
-                    is Effect.SavePreset -> save.launch(e.fileName)
-                    Effect.LoadPreset -> open.launch(arrayOf("text/plain"))
-                }
+                perform(e, context, save, open)
             } catch (_: ActivityNotFoundException) {
                 vm.linkFailed()
             }
         }
     }
+}
+
+private fun perform(
+    e: Effect,
+    context: Context,
+    save: ActivityResultLauncher<String>,
+    open: ActivityResultLauncher<Array<String>>,
+) = when (e) {
+    is Effect.OpenUrl -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(e.url)))
+    is Effect.Share -> share(context, e.text)
+    is Effect.SavePreset -> save.launch(e.fileName)
+    Effect.LoadPreset -> open.launch(arrayOf("text/plain"))
+}
+
+private fun share(context: Context, text: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+    context.startActivity(Intent.createChooser(send, null))
 }

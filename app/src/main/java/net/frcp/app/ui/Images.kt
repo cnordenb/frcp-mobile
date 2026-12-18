@@ -64,27 +64,30 @@ class NineSlice(image: Bitmap, slice: Int) {
     fun draw(canvas: Canvas, width: Float, height: Float, border: Float, edges: Tile, fill: Boolean) {
         val xs = floatArrayOf(0f, border, width - border, width)
         val ys = floatArrayOf(0f, border, height - border, height)
-        val scale = border / slice
-        for (i in 0 until 9) {
-            if (i == 4 && !fill) continue
-            val c = i % 3
-            val r = i / 3
-            rect.set(xs[c], ys[r], xs[c + 1], ys[r + 1])
-            if (rect.width() <= 0f || rect.height() <= 0f) continue
-            val piece = pieces[i]
-            if ((c != 1 && r != 1) || edges == Tile.Stretch) {
-                canvas.drawBitmap(piece, null, rect, paint)
-                continue
-            }
-            val tileW = if (c == 1) tileLength(rect.width(), piece.width * scale, edges) else rect.width()
-            val tileH = if (r == 1) tileLength(rect.height(), piece.height * scale, edges) else rect.height()
-            matrix.setScale(tileW / piece.width, tileH / piece.height)
-            matrix.postTranslate(rect.left, rect.top)
-            shaders[i].setLocalMatrix(matrix)
-            paint.shader = shaders[i]
-            canvas.drawRect(rect, paint)
-            paint.shader = null
+        for (i in drawnPieces(fill)) {
+            rect.set(xs[i % 3], ys[i / 3], xs[i % 3 + 1], ys[i / 3 + 1])
+            drawPiece(canvas, i, border / slice, edges)
         }
+    }
+
+    private fun drawPiece(canvas: Canvas, i: Int, scale: Float, edges: Tile) {
+        if (!rect.isEmpty) fillPiece(canvas, i, scale, edges)
+    }
+
+    private fun fillPiece(canvas: Canvas, i: Int, scale: Float, edges: Tile) {
+        if (stretched(i, edges)) canvas.drawBitmap(pieces[i], null, rect, paint) else tilePiece(canvas, i, scale, edges)
+    }
+
+    private fun tilePiece(canvas: Canvas, i: Int, scale: Float, edges: Tile) {
+        val piece = pieces[i]
+        val tileW = tileSide(i % 3 == 1, rect.width(), piece.width * scale, edges)
+        val tileH = tileSide(i / 3 == 1, rect.height(), piece.height * scale, edges)
+        matrix.setScale(tileW / piece.width, tileH / piece.height)
+        matrix.postTranslate(rect.left, rect.top)
+        shaders[i].setLocalMatrix(matrix)
+        paint.shader = shaders[i]
+        canvas.drawRect(rect, paint)
+        paint.shader = null
     }
 
     fun drawInlay(canvas: Canvas, width: Float, height: Float, inset: Float) {
@@ -92,6 +95,15 @@ class NineSlice(image: Bitmap, slice: Int) {
         canvas.drawBitmap(pieces[4], null, rect, paint)
     }
 }
+
+private val CORNERS = setOf(0, 2, 6, 8)
+
+private fun drawnPieces(fill: Boolean) = (0 until 9).filter { it != 4 || fill }
+
+private fun stretched(piece: Int, edges: Tile) = piece in CORNERS || edges == Tile.Stretch
+
+private fun tileSide(middle: Boolean, length: Float, size: Float, edges: Tile) =
+    if (middle) tileLength(length, size, edges) else length
 
 internal fun tileLength(length: Float, size: Float, edges: Tile) =
     if (edges == Tile.Round) length / max(1, (length / size).roundToInt()) else size
@@ -108,6 +120,8 @@ fun DrawScope.drawPart(
     alpha: Float = 1f,
     colorFilter: ColorFilter? = null,
 ) = drawImage(image, IntOffset(x, y), IntSize(w, h), dstOffset, dstSize, alpha = alpha, colorFilter = colorFilter)
+
+fun Boolean.bit() = if (this) 1 else 0
 
 fun DrawScope.drawCell(atlas: ImageBitmap, index: Int, cols: Int, colorFilter: ColorFilter? = null) {
     val cell = atlas.width / cols

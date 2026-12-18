@@ -5,6 +5,7 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
 - [2026-11-20](#2026-11-20)
 - [2026-12-09](#2026-12-09)
 - [2026-12-15](#2026-12-15)
+- [2026-12-17](#2026-12-17)
 
 ## 2026-11-20
 
@@ -365,3 +366,108 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
    deleted? Proposal: leave it; it is the web version's and costs nothing.
 2. **Pruning again.** Should PIT become part of the project, as a Gradle task, so that the pruning can be repeated?
    Proposal: no, until it is needed a second time.
+
+## 2026-12-17
+
+### 10:14:22: Last Khans' toggle hidden, and the jingle type chosen by radio buttons
+
+#### What changed
+
+- **Last Khans.** `khans` joined `HIDDEN_DLC_TOGGLES` in `PoolTab.kt`, beside `west`, `dukes` and `india`, so the
+  Pool tab no longer shows its DLC toggle in DE. Its civs still toggle one by one. DE now shows 5 DLC toggles, in
+  3 rows of 2.
+- **Jingle type.** The options choose Definitive Edition or Legacy jingles by two radio buttons instead of a
+  dropdown. They are greyed out and cannot be pressed while jingles are off, as the dropdown was. `RadioRow` in
+  `Controls.kt` gained `enabled` for this.
+- **Radio buttons under their label.** `RadioOption` in `OptionsDialog.kt` draws a label with its radio buttons on a
+  line beneath it, for the jingle type and the Pool tab view alike, since "Jingle type", "Definitive Edition" and
+  "Legacy" do not fit on one line of a phone. `PoolViewOption` went.
+- **The dropdown.** With nothing left using it, `ParchmentDropdown` and `DropdownOption` were deleted from
+  `Inputs.kt`, `dropdown_button` from `uiImages` in `app/build.gradle.kts`, and
+  `app/src/main/assets/images/ui/dropdown_button.webp`.
+- **Tests.** 222, unchanged. Tests 206 and 207 still hold: `khans` is a toggle the data has, and every edition's shown
+  DLC toggles fit in three rows of two. No test was written for which toggles are hidden or for the radio buttons:
+  no requirement names either.
+- **Checked.** All 222 tests passed; the release build and its lint ran without error; `bash
+  .github/scripts/check-rules.sh` passed.
+- **Documents.** `MAINTAINER.md`: the table of files, the hidden DLC toggles and the options. `DECISIONS.md`.
+
+#### Not done
+
+- The app was not tried on a phone or an emulator: the radio buttons' look on their own line, and greyed out, are
+  unseen.
+- `draft_REQUIREMENTS.md` was not changed; it names the radio buttons only for the Pool tab view.
+
+
+### 11:01:18: every function under a CRAP score of 10 but three, and the tests still each the only catcher of a fault
+
+#### What changed
+
+- **Why.** ub-mode's tools, crapper, dryer and mutator, now read Kotlin. The code was to have an acceptable CRAP
+  score, no duplication, mutation testing, and then the tests pruned again.
+- **Coverage.** `app/build.gradle.kts` turns on the Android Gradle plugin's unit-test coverage when Gradle is run with
+  `-PfrcpCoverage`, so `./gradlew -PfrcpCoverage createDebugUnitTestCoverageReport` writes the coverage that crapper
+  and mutator read. Without the property the build and the tests run as before.
+- **CRAP scores.** 64 functions had a CRAP score of 10 or more; 3 have now. 57 of the 64 were code the tests cannot run
+  on a computer: the screen, the swipes, the sounds, the preset files and `MainActivity`, with `renumber-tests.py`.
+  Untested, a function stays under 10 only with at most one decision, so these were split into small functions, each
+  named for what it does. No test was written for a score's sake (Rule 25).
+- **Choices as data.** A look chosen by one condition is now one object: `ButtonLook` for the parchment button and
+  `MenuLook` for a menu item. `Boolean.bit()` in `Images.kt`, `pressShift` and `enabledLook` in `Controls.kt` replace
+  the same small choices made in many places; the slider and the radio buttons share `enabledLook`.
+- **One decision in one place.** Whether a DLC counts as on is decided by `Logic.dlcOn`, which the Pool tab and
+  `toggleDlc` both use. The Draw tab's shown name and its icon's label are `name` and `iconLabel` of `PickerView`, and
+  `currentCell` of the view model gives the current civ's icon cell.
+- **Tested code.** `parseState`, `parseShare`, `parsePreset`, `decodeUriComponent`, `Picker.next`, `Settings.parse`
+  and `swipeCell` were split; the tests pinned what they did.
+- **The three left.** `Dialogs` (7), `perform` in `AppScreen.kt` (5) and `travel` in `SwipeGesture.kt` (4) are each
+  one `when` over the kinds of dialog, effect or swipe. Split, they would read worse, so they were kept.
+- **Duplication.** dryer found no pair at a similarity of 0.8 or more, before the changes and after.
+- **Dead code.** Seven imports that nothing used were taken out of `Dialogs.kt`, `MainMenu.kt` and
+  `OptionsDialog.kt`.
+- **Mutator.** It could not run: on Windows without Developer Mode it links its workers' copies of the project with
+  junctions, and Gradle refuses to read `app/src/main/res` through one. No mutant was run. PIT 1.31.0 was used in
+  its place, from outside the project, as on 2026-12-15.
+- **Pruning.** PIT built the kill matrix twice, with all its mutators: 25030 mutants. 155 of them were killed or
+  timed out differently in the two runs; 147 of those are in `GameData`'s companion, where the game data is read once
+  and kept, so which test reads it first decides who kills them. Those kills were dropped. 2837 mutants were killed
+  in both runs. With the 53 tests of data, assets, fixtures, colours and source kept as out of scope, as on
+  2026-12-15, the cover needs every one of the other 169 tests: each is the only killer of some mutant. No test was
+  deleted.
+- **Tests.** 222, unchanged.
+- **Checked.** All 222 tests passed under Gradle, in three random orders in one JVM, and each alone in a JVM of its
+  own. `renumber-tests.py` gave byte for byte the same `TESTS.md` and test files before and after its split, on a
+  copy of the tests with a number taken off, a test added and a test removed. The debug and release builds and lint
+  ran without error; lint's warnings on two of the new functions were mended. `bash .github/scripts/check-rules.sh`
+  passed.
+- **Documents.** `MAINTAINER.md`: how to write coverage and run the tools. `TERMINOLOGY.md`: coverage, CRAP score,
+  mutant. `DECISIONS.md`.
+
+#### Not done
+
+- The app was not tried on a phone or an emulator. The screen's code was split without a test that runs it, so a
+  mistake there would show only on a phone: the menu, the dialogs, the swipes, the toast, the log's scrollbar, the
+  slider, the Pool tab and the sounds are worth a look.
+- No mutant survivor was killed and no uncovered code was covered: 853 mutants survived and 21219 were reached by no
+  test. Of the survivors, 179 are in Kotlin's generated functions, such as `copy` and `equals`, and many more change
+  a constant; they were not gone through one by one. Most are in `Logic.kt` (373), `PickerViewModel.kt` (156) and
+  `PickerCore.kt` (122). Rule 25 lets a test be written only for a requirement or a bug.
+- mutator was not run, see above. PIT, its matrices and the lists of survivors are in a temporary folder outside
+  the project.
+- The two questions of 11:39:55 on 2026-12-15 are still open.
+
+#### Obstacles met, and how they were solved
+
+- In the first pass of the cover, five tests seemed to catch nothing that others did not, and were deleted. The cause
+  was a fault in the script that read PIT's report: it keyed mutants without the instruction they change, so 25030
+  mutants became 19151 and kills were lost. With the key mended, the five each catch a fault of their own, and they
+  were put back as they were; the tests and `TESTS.md` are as committed.
+
+#### Questions
+
+1. **ub-mode for Kotlin.** `AGENTS.md` lists the languages in which code is always written by ub-mode, and Kotlin is
+   not among them. crapper and dryer now work for this project; mutator would need Developer Mode on Windows, for
+   symlinks in place of junctions. Should Kotlin join the list? Proposal: yes for crapper and dryer, with mutator
+   named as not working here until Developer Mode is on.
+2. **The survivors.** Should tests be written for surviving mutants where a requirement covers the behaviour they
+   change? Proposal: not now; go through them when a requirement is next worked on.

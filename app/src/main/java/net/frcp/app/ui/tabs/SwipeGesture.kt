@@ -8,7 +8,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.unit.dp
@@ -86,6 +89,11 @@ internal class SwipeLook {
         place(false, 0f to 0f, 0f, 1f)
         ghostShown = false
     }
+
+    fun placeGhost(edge: Pair<Float, Float>, ghost: IconPlace?) {
+        if (ghost != null) place(false, edge, ghost.distance, ghost.alpha)
+        ghostShown = ghost != null
+    }
 }
 
 private class Swipe(val x: Float, val y: Float) {
@@ -97,6 +105,27 @@ private class Swipe(val x: Float, val y: Float) {
     var d = 0f
     var acted = false
     val trail = ArrayDeque<Pair<Long, Float>>()
+
+    fun offset(at: Offset) = if (horizontal == true) at.x - x else at.y - y
+
+    fun movingKind() = kind.takeIf { moves }
+
+    fun canGlide() = moves && trail.isNotEmpty()
+
+    fun mark(time: Long) {
+        trail.addLast(time to d)
+        repeat(trail.dropLast(2).count { time - it.first > TRAIL_MILLIS }) { trail.removeFirst() }
+    }
+
+    fun speed(): Float {
+        val (t0, d0) = trail.first()
+        val (t1, d1) = trail.last()
+        return if (t1 > t0) abs(d1 - d0) / (t1 - t0) else 0f
+    }
+
+    fun settleAxis(at: Offset, slop: Float) {
+        if (horizontal == null) horizontal = swipeAxis(at.x - x, at.y - y, slop)
+    }
 }
 
 internal class SwipeTracker(
@@ -118,48 +147,47 @@ internal class SwipeTracker(
     )
 
     private fun paint(s: Swipe) {
-        val kind = s.kind ?: return
-        if (!s.moves) return
+        val kind = s.movingKind() ?: return
         val (icon, ghost) = swipePlaces(kind, s.t, s.travel, s.acted)
         look.place(true, kind.edge, icon.distance, icon.alpha)
-        if (ghost != null) look.place(false, kind.edge, ghost.distance, ghost.alpha)
-        look.ghostShown = ghost != null
+        look.placeGhost(kind.edge, ghost)
     }
 
     private fun aim(s: Swipe, kind: SwipeKind) {
-        if (kind == s.kind) return
+        if (kind != s.kind) reaim(s, kind)
+    }
+
+    private fun reaim(s: Swipe, kind: SwipeKind) {
         look.rest()
-        val cell = vm.swipeCell(kind)
+        val cell = vm.swipeCell(kind).takeIf { vm.settings.showIcon }
         s.kind = kind
-        s.moves = cell != null && vm.settings.showIcon
+        s.moves = cell != null
         s.travel = travel(kind)
-        if (cell != null && s.moves) look.ghostCell = cell
+        if (cell != null) look.ghostCell = cell
     }
 
     private fun follow(s: Swipe, change: PointerInputChange) {
-        s.d = if (s.horizontal == true) change.position.x - s.x else change.position.y - s.y
-        s.trail.addLast(change.uptimeMillis to s.d)
-        while (s.trail.size > 2 && change.uptimeMillis - s.trail.first().first > TRAIL_MILLIS) s.trail.removeFirst()
+        s.d = s.offset(change.position)
+        s.mark(change.uptimeMillis)
         aim(s, swipeKind(s.horizontal == true, s.d))
         s.t = min(abs(s.d), s.travel)
         paint(s)
     }
 
     private fun glideTo(s: Swipe, to: Float) {
-        if (!s.moves || s.trail.isEmpty()) return
-        val (t0, d0) = s.trail.first()
-        val (t1, d1) = s.trail.last()
-        val speed = if (t1 > t0) abs(d1 - d0) / (t1 - t0) else 0f
+        if (s.canGlide()) glide(s, to)
+    }
+
+    private fun glide(s: Swipe, to: Float) {
         val from = s.t
-        val ms = glideMillis(abs(to - from), speed)
+        val ms = glideMillis(abs(to - from), s.speed())
         look.glide = scope.launch {
             val start = withFrameMillis { it }
-            while (true) {
+            do {
                 val k = ((withFrameMillis { it } - start) / ms).coerceIn(0f, 1f)
                 s.t = from + (to - from) * (1 - (1 - k) * (1 - k))
                 paint(s)
-                if (k >= 1f) break
-            }
+            } while (k < 1f)
             look.glide = null
             look.rest()
         }
@@ -169,44 +197,74 @@ internal class SwipeTracker(
         if (s.horizontal == null) return
         change.consume()
         follow(s, change)
-        if (abs(s.d) < minimum) {
-            glideTo(s, 0f)
-            return
-        }
-        val before = vm.iconCell(vm.view.current?.id)
-        vm.swipe(s.kind ?: return)
-        if (!s.moves) return
+        settle(s, minimum)
+    }
+
+    private fun settle(s: Swipe, minimum: Float) {
+        if (abs(s.d) < minimum) glideTo(s, 0f) else act(s)
+    }
+
+    private fun act(s: Swipe) {
+        s.kind?.let { act(s, it) }
+    }
+
+    private fun act(s: Swipe, kind: SwipeKind) {
+        val before = vm.currentCell()
+        vm.swipe(kind)
+        if (s.moves) glideAway(s, before)
+    }
+
+    private fun glideAway(s: Swipe, before: Int) {
         s.acted = true
         look.ghostCell = before
         glideTo(s, s.travel)
     }
 
+    private fun drag(s: Swipe, change: PointerInputChange, slop: Float) {
+        s.settleAxis(change.position, slop)
+        if (s.horizontal == null) return
+        change.consume()
+        follow(s, change)
+    }
+
+    private fun step(s: Swipe, change: PointerInputChange, slop: Float, minimum: Float): Boolean {
+        if (change.pressed) drag(s, change, slop) else lift(s, change, minimum)
+        return change.pressed
+    }
+
+    private fun stepIf(s: Swipe, change: PointerInputChange?, slop: Float, minimum: Float): Boolean {
+        if (change == null) return false
+        return step(s, change, slop, minimum)
+    }
+
+    private fun cancelled(s: Swipe) {
+        if (s.horizontal != null) glideTo(s, 0f)
+    }
+
+    private suspend fun AwaitPointerEventScope.steps(s: Swipe, id: PointerId, slop: Float, minimum: Float) {
+        do {
+            val more = stepIf(s, awaitPointerEvent().changes.firstOrNull { it.id == id }, slop, minimum)
+        } while (more)
+    }
+
+    private suspend fun AwaitPointerEventScope.guarded(s: Swipe, id: PointerId, slop: Float, minimum: Float) {
+        try {
+            steps(s, id, slop, minimum)
+        } catch (e: CancellationException) {
+            cancelled(s)
+            throw e
+        }
+    }
+
+    private suspend fun AwaitPointerEventScope.gesture(slop: Float, minimum: Float) {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        look.rest()
+        if (swipeAllowed()) guarded(Swipe(down.position.x, down.position.y), down.id, slop, minimum)
+    }
+
     suspend fun track(input: PointerInputScope) = with(input) {
         val slop = SWIPE_SLOP.toPx()
         val minimum = SWIPE_MIN.toPx()
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            look.rest()
-            if (!swipeAllowed()) return@awaitEachGesture
-            val s = Swipe(down.position.x, down.position.y)
-            try {
-                while (true) {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) {
-                        lift(s, change, minimum)
-                        break
-                    }
-                    if (s.horizontal == null) {
-                        val dx = change.position.x - s.x
-                        s.horizontal = swipeAxis(dx, change.position.y - s.y, slop) ?: continue
-                    }
-                    change.consume()
-                    follow(s, change)
-                }
-            } catch (e: CancellationException) {
-                if (s.horizontal != null) glideTo(s, 0f)
-                throw e
-            }
-        }
+        awaitEachGesture { gesture(slop, minimum) }
     }
 }

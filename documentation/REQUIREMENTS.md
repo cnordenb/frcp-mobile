@@ -38,3 +38,10 @@
 36. The user will be able to turn the jingles off.
 37. The user will be able to turn the UI sounds off.
 38. With legacy jingles on, a civ that has a legacy jingle will play it instead of its jingle.
+39. The user will be able to choose between list view and tile view of the Pool tab.
+40. The choice between list view and tile view will be made by radio buttons in the options.
+41. A pinch on the tile view will change the number of civ tiles to a row.
+42. The number of civ tiles to a row will be at least 3 and at most 8.
+43. The user will be able to change the number of civ tiles to a row without a pinch.
+44. A new installation will show the Pool tab in tile view with 5 civ tiles to a row.
+45. A civ tile will show its civ's name at every number of civ tiles to a row.

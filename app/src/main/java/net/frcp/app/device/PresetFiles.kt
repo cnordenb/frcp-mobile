@@ -1,6 +1,7 @@
 package net.frcp.app.device
 
 import android.content.ContentResolver
+import android.database.Cursor
 import android.net.Uri
 import android.provider.OpenableColumns
 import kotlinx.coroutines.Dispatchers
@@ -8,7 +9,9 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-class ReadFile(val name: String?, val text: String?)
+class ReadFile(val name: String?, val text: String?) {
+    fun shownName() = name ?: "That file"
+}
 
 interface PresetFiles {
     suspend fun write(uri: Uri, text: String): Boolean
@@ -26,23 +29,25 @@ class DocumentFiles(private val resolver: ContentResolver) : PresetFiles {
     }
 
     override suspend fun read(uri: Uri, max: Int) = withContext(Dispatchers.IO) {
-        val name = runCatching {
-            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-                if (c.moveToFirst()) c.getString(0) else null
-            }
-        }.getOrNull()
-        ReadFile(name, runCatching { resolver.openInputStream(uri)?.use { readText(it, max) } }.getOrNull())
+        ReadFile(runCatching { displayName(uri) }.getOrNull(), runCatching { text(uri, max) }.getOrNull())
     }
 
-    private fun readText(input: InputStream, max: Int): String? {
-        val out = ByteArrayOutputStream()
-        val chunk = ByteArray(8192)
-        while (true) {
-            val n = input.read(chunk)
-            if (n < 0) break
-            out.write(chunk, 0, n)
-            if (out.size() > max) return null
-        }
-        return out.toByteArray().toString(Charsets.UTF_8)
-    }
+    private fun displayName(uri: Uri) =
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use(::firstString)
+
+    private fun text(uri: Uri, max: Int) = resolver.openInputStream(uri)?.use { readText(it, max) }
 }
+
+private fun firstString(c: Cursor) = if (c.moveToFirst()) c.getString(0) else null
+
+private fun readText(input: InputStream, max: Int): String? {
+    val out = ByteArrayOutputStream()
+    val chunk = ByteArray(8192)
+    generateSequence { input.read(chunk).takeIf { it >= 0 } }
+        .takeWhile { out.size() <= max }
+        .forEach { out.write(chunk, 0, it) }
+    return textWithin(out, max)
+}
+
+private fun textWithin(out: ByteArrayOutputStream, max: Int) =
+    if (out.size() > max) null else out.toByteArray().toString(Charsets.UTF_8)

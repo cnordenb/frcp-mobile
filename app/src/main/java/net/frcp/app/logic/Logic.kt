@@ -66,26 +66,22 @@ class Logic(data: GameData) {
     }
 
     fun parseState(raw: String?): PickerState? {
-        val data = raw?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonObject ?: return null
-        val edition = (data["edition"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        if (edition == null || edition !in editions) return null
+        val data = jsonObject(raw) ?: return null
+        val edition = (data["edition"] as? JsonPrimitive)?.takeIf { it.isString && it.content in editions }?.content
+            ?: return null
         val off = (data["disabled"] as? JsonArray)?.mapNotNullTo(mutableSetOf()) { civId(it) } ?: mutableSetOf()
-        val log = mutableListOf<MutableList<Draw>>()
-        for (r in data["log"] as? JsonArray ?: JsonArray(emptyList())) {
-            if (r !is JsonArray) continue
-            log += r.mapNotNullTo(mutableListOf()) { e ->
-                if (e !is JsonArray) return@mapNotNullTo null
-                val id = civId(e.getOrNull(0))
-                val k = e.getOrNull(1).integer()
-                val n = e.getOrNull(2).integer()
-                if (id != null && k != null && n != null) Draw(id, k, n) else null
-            }
-        }
-        val kept = log.filterIndexedTo(mutableListOf()) { i, r -> r.isNotEmpty() || i == log.lastIndex }
-        if (kept.isEmpty()) kept += mutableListOf<Draw>()
-        val seen = HashSet<Int>()
-        kept[kept.lastIndex] = kept.last().filterTo(mutableListOf()) { seen.add(it.id) }
-        return PickerState(edition, off, kept).also(::applyEdition)
+        return PickerState(edition, off, keptRounds(roundsOf(data["log"]))).also(::applyEdition)
+    }
+
+    private fun roundsOf(log: JsonElement?): List<MutableList<Draw>> =
+        (log as? JsonArray).orEmpty().filterIsInstance<JsonArray>().map { it.mapNotNullTo(mutableListOf(), ::drawOf) }
+
+    private fun drawOf(e: JsonElement): Draw? {
+        if (e !is JsonArray) return null
+        val id = civId(e.getOrNull(0)) ?: return null
+        val k = e.getOrNull(1).integer() ?: return null
+        val n = e.getOrNull(2).integer() ?: return null
+        return Draw(id, k, n)
     }
 
     fun serialiseState(s: PickerState): String = buildJsonObject {
@@ -101,6 +97,8 @@ class Logic(data: GameData) {
 
     fun isOn(s: PickerState, id: Int) = id !in s.off
     fun poolIds(s: PickerState) = civs.filter { isOn(s, it.id) }.map { it.id }
+    fun dlcIds(s: PickerState, dlc: String) = civs.filter { it.dlc == dlc && inEdition(it, s.edition) }.map { it.id }
+    fun dlcOn(s: PickerState, dlc: String) = dlcIds(s, dlc).any { isOn(s, it) }
     fun round(s: PickerState) = s.log.last()
     fun drawnIds(s: PickerState) = round(s).map { it.id }
     fun drawnCount(s: PickerState) = drawnIds(s).count { isOn(s, it) }
@@ -176,27 +174,13 @@ class Logic(data: GameData) {
     }
 
     fun parseShare(text: String): SharedLink? {
-        var s = text.trim()
-        val hash = s.indexOf('#')
-        if (hash >= 0) s = s.substring(hash + 1)
-        s = s.removePrefix("p=")
-        s = decodeUriComponent(s) ?: return null
-        val m = LINK.matchEntire(s) ?: return null
-        val ed = B64.indexOf(m.groupValues[1])
-        if (ed >= editions.size) return null
-        val edition = editions[ed]
-        val bits = m.groupValues[2]
-        val enabled = civs.map { c ->
-            val ch = c.id / 6
-            inEdition(c, edition) && (ch >= bits.length || ((B64.indexOf(bits[ch]) shr (c.id % 6)) and 1) == 1)
-        }
-        val draws = mutableListOf<Int>()
-        for (ch in m.groupValues[3]) {
-            val id = B64.indexOf(ch)
-            if (id >= civs.size || !enabled[id] || id in draws) return null
-            draws += id
-        }
-        return SharedLink(edition, enabled, draws)
+        val code = decodeUriComponent(text.trim().substringAfter('#').removePrefix("p=")) ?: return null
+        val m = LINK.matchEntire(code) ?: return null
+        val edition = editions.getOrNull(B64.indexOf(m.groupValues[1])) ?: return null
+        val enabled = civs.map { c -> inEdition(c, edition) && bitOn(m.groupValues[2], c.id) }
+        val draws = m.groupValues[3].map { B64.indexOf(it) }
+        val valid = draws.all { it < civs.size && enabled[it] } && draws.toSet().size == draws.size
+        return if (valid) SharedLink(edition, enabled, draws) else null
     }
 
     fun applyLink(s: PickerState, link: SharedLink) {
@@ -227,31 +211,12 @@ class Logic(data: GameData) {
     }
 
     fun parsePreset(text: String): Preset? {
-        var edition = editions[0]
-        val off = mutableSetOf<Int>()
-        val draws = mutableListOf<Int>()
-        val history = mutableListOf<Int>()
+        val sections = presetSections(text) ?: return null
         val ids = civs.associate { it.name to it.id }
-        var section: String? = null
-        for (raw in text.split(LINE_END)) {
-            val line = raw.trim()
-            if (line.isEmpty()) break
-            PRESET_SECTIONS[line]?.let {
-                section = it
-                continue
-            }
-            val id = ids[line]
-            when {
-                section == "states" -> {
-                    val parts = line.split(SPACES)
-                    if (parts[0] in ids && isZero(parts.getOrNull(1))) off += ids.getValue(parts[0])
-                }
-                section == "draws" && id != null -> draws += id
-                section == "history" && id != null -> history += id
-                section == "edition" && line in editions -> edition = line
-            }
-        }
-        return if (section != null) Preset(edition, off, draws, history) else null
+        fun named(key: String) = sections[key].orEmpty().mapNotNull { ids[it] }
+        val off = sections["states"].orEmpty().mapNotNullTo(mutableSetOf()) { offId(it, ids) }
+        val edition = sections["edition"].orEmpty().lastOrNull { it in editions } ?: editions[0]
+        return Preset(edition, off, named("draws"), named("history"))
     }
 
     fun applyPreset(s: PickerState, preset: Preset) {
@@ -269,6 +234,7 @@ class Logic(data: GameData) {
     private fun civId(e: JsonElement?): Int? = e.integer()?.takeIf { it in civs.indices }
 
     private companion object {
+
         val LINK = Regex("1([A-Za-z0-9_-])([A-Za-z0-9_-]+)(?:\\.([A-Za-z0-9_-]+))?")
         val LINE_END = Regex("\r?\n")
         val SPACES = Regex("\\s+")
@@ -280,6 +246,35 @@ class Logic(data: GameData) {
             "ContfreshCivArray:" to "history",
         )
 
+        fun jsonObject(raw: String?) =
+            raw?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonObject
+
+        fun keptRounds(log: List<MutableList<Draw>>): MutableList<MutableList<Draw>> {
+            val kept = log.filterIndexedTo(mutableListOf()) { i, r -> r.isNotEmpty() || i == log.lastIndex }
+            if (kept.isEmpty()) kept += mutableListOf<Draw>()
+            val seen = HashSet<Int>()
+            kept[kept.lastIndex] = kept.last().filterTo(mutableListOf()) { seen.add(it.id) }
+            return kept
+        }
+
+        fun bitOn(bits: String, id: Int) =
+            id / 6 >= bits.length || ((B64.indexOf(bits[id / 6]) shr (id % 6)) and 1) == 1
+
+        fun presetSections(text: String): Map<String, List<String>>? {
+            val sections = mutableMapOf<String, MutableList<String>>()
+            var section: MutableList<String>? = null
+            for (line in text.split(LINE_END).map { it.trim() }.takeWhile { it.isNotEmpty() }) {
+                val header = PRESET_SECTIONS[line]
+                if (header != null) section = sections.getOrPut(header) { mutableListOf() } else section?.add(line)
+            }
+            return sections.takeIf { it.isNotEmpty() }
+        }
+
+        fun offId(line: String, ids: Map<String, Int>): Int? {
+            val parts = line.split(SPACES)
+            return ids[parts[0]]?.takeIf { isZero(parts.getOrNull(1)) }
+        }
+
         fun isZero(text: String?) = text?.let { LEADING_INT.find(it) }?.groupValues?.get(1)?.all { it == '0' } == true
 
         fun JsonElement?.integer(): Int? {
@@ -290,7 +285,6 @@ class Logic(data: GameData) {
         }
 
         fun decodeUriComponent(s: String): String? {
-            if ('%' !in s) return s
             val out = StringBuilder()
             var i = 0
             while (i < s.length) {
@@ -299,21 +293,33 @@ class Logic(data: GameData) {
                     continue
                 }
                 val bytes = ByteArrayOutputStream()
-                while (i < s.length && s[i] == '%') {
-                    if (i + 2 >= s.length) return null
-                    val hi = Character.digit(s[i + 1], 16)
-                    val lo = Character.digit(s[i + 2], 16)
-                    if (hi < 0 || lo < 0) return null
-                    bytes.write(hi * 16 + lo)
-                    i += 3
-                }
-                val decoder = Charsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                val decoded = runCatching { decoder.decode(ByteBuffer.wrap(bytes.toByteArray())) }.getOrNull()
-                out.append(decoded ?: return null)
+                i = percentBytes(s, i, bytes) ?: return null
+                out.append(utf8(bytes.toByteArray()) ?: return null)
             }
             return out.toString()
+        }
+
+        fun percentBytes(s: String, start: Int, bytes: ByteArrayOutputStream): Int? {
+            var i = start
+            while (i < s.length && s[i] == '%') {
+                bytes.write(hexByte(s, i) ?: return null)
+                i += 3
+            }
+            return i
+        }
+
+        fun hexByte(s: String, i: Int): Int? {
+            if (i + 2 >= s.length) return null
+            val hi = Character.digit(s[i + 1], 16)
+            val lo = Character.digit(s[i + 2], 16)
+            return if (hi < 0 || lo < 0) null else hi * 16 + lo
+        }
+
+        fun utf8(bytes: ByteArray): String? {
+            val decoder = Charsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+            return runCatching { decoder.decode(ByteBuffer.wrap(bytes)).toString() }.getOrNull()
         }
     }
 }
@@ -324,21 +330,22 @@ class Picker(private val rng: MersenneTwister?) {
 
     fun next(from: List<Int>): Int? {
         val rng = rng
-        val before = aheadFrom.toSet()
-        val joined = from.filter { it !in before }
-        val dropped = from.size - joined.size < aheadFrom.size
-        var id = aheadId
-        if (from.isEmpty() || rng == null) {
-            id = null
-        } else if (id == null || (joined.isNotEmpty() && dropped)) {
-            id = from[rng.int(0, from.lastIndex)]
-        } else if (joined.isNotEmpty() && rng.int(0, from.lastIndex) >= aheadFrom.size) {
-            id = joined[rng.int(0, joined.lastIndex)]
-        } else if (joined.isEmpty() && id !in from) {
-            id = from[rng.int(0, from.lastIndex)]
-        }
+        val id = if (from.isEmpty() || rng == null) null else choose(from, rng)
         aheadFrom = from
         aheadId = id
         return id
+    }
+
+    private fun choose(from: List<Int>, rng: MersenneTwister): Int {
+        val before = aheadFrom.toSet()
+        val joined = from.filter { it !in before }
+        val dropped = from.size - joined.size < aheadFrom.size
+        val id = aheadId
+        return when {
+            id == null || (joined.isNotEmpty() && dropped) -> from[rng.int(0, from.lastIndex)]
+            joined.isNotEmpty() && rng.int(0, from.lastIndex) >= aheadFrom.size -> joined[rng.int(0, joined.lastIndex)]
+            joined.isEmpty() && id !in from -> from[rng.int(0, from.lastIndex)]
+            else -> id
+        }
     }
 }

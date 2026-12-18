@@ -44,11 +44,9 @@ class PickerViewModel(
     val effects = effectChannel.receiveAsFlow()
 
     internal fun decodeAhead() {
-        viewModelScope.launch(Dispatchers.Default) {
-            images[Assets.page("background")]
-            for (tab in 0..2) images[Page.strip(tab)]
-            for (c in logic.civs) images[Assets.civIcon(c.file)]
-        }
+        val icons = logic.civs.map { Assets.civIcon(it.file) }
+        val paths = listOf(Assets.page("background")) + (0..2).map(Page::strip) + icons
+        viewModelScope.launch(Dispatchers.Default) { paths.forEach { images[it] } }
     }
 
     fun onLaunch(uri: String?) {
@@ -228,16 +226,20 @@ class PickerViewModel(
     }
 
     fun writePreset(uri: Uri?) {
-        uri ?: return
-        val text = logic.presetText(state, settings.fresh)
-        viewModelScope.launch {
-            if (files.write(uri, text)) {
-                showToast("Preset saved")
-            } else {
-                sfx(UiSound.Error)
-                message("Preset not saved", "The preset couldn't be written to that file.")
-            }
-        }
+        if (uri != null) write(uri, logic.presetText(state, settings.fresh))
+    }
+
+    private fun write(uri: Uri, text: String) {
+        viewModelScope.launch { presetWritten(files.write(uri, text)) }
+    }
+
+    private fun presetWritten(ok: Boolean) {
+        if (ok) showToast("Preset saved") else presetNotWritten()
+    }
+
+    private fun presetNotWritten() {
+        sfx(UiSound.Error)
+        message("Preset not saved", "The preset couldn't be written to that file.")
     }
 
     fun loadPreset() {
@@ -247,10 +249,13 @@ class PickerViewModel(
     }
 
     fun readPreset(uri: Uri?) {
-        uri ?: return
+        if (uri != null) read(uri)
+    }
+
+    private fun read(uri: Uri) {
         viewModelScope.launch {
             val file = files.read(uri, PRESET_MAX_BYTES)
-            loadPresetText(file.name ?: "That file", file.text)
+            loadPresetText(file.shownName(), file.text)
         }
     }
 

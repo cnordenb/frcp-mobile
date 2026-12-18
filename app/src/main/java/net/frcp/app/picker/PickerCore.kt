@@ -99,6 +99,7 @@ abstract class PickerCore(
 
     protected fun currentId() = logic.round(state).lastOrNull()?.id
     fun iconCell(id: Int?) = id ?: randomCell
+    fun currentCell() = iconCell(view.current?.id)
     private fun candidates() = logic.drawCandidates(state, settings.freshness)
     private fun nextDraw(from: List<Int> = candidates()) = picker.next(from)
 
@@ -185,8 +186,10 @@ abstract class PickerCore(
         SwipeKind.Draw -> if (logic.poolIds(state).isNotEmpty()) nextDraw() else null
         SwipeKind.Reset -> if (logic.round(state).isNotEmpty()) randomCell else null
         SwipeKind.Reroll -> rerollCivs()?.let { nextDraw(it) }
-        SwipeKind.Undo -> undoStack.lastOrNull()?.let { iconCell(logic.round(it).lastOrNull()?.id) }
+        SwipeKind.Undo -> undoCell()
     }
+
+    private fun undoCell() = undoStack.lastOrNull()?.let { iconCell(logic.round(it).lastOrNull()?.id) }
 
     fun swipe(kind: SwipeKind) = when (kind) {
         SwipeKind.Draw -> draw()
@@ -215,8 +218,7 @@ abstract class PickerCore(
     }
 
     private fun editionIds() = logic.civs.filter { logic.inEdition(it, state.edition) }.map { it.id }
-    private fun dlcIds(dlc: String) =
-        logic.civs.filter { it.dlc == dlc && logic.inEdition(it, state.edition) }.map { it.id }
+    private fun dlcIds(dlc: String) = logic.dlcIds(state, dlc)
     private fun olderIds(ed: String) =
         logic.civs.filter { it.dlc in logic.editionInfo.getValue(ed).olderDlcs }.map { it.id }
 
@@ -227,7 +229,7 @@ abstract class PickerCore(
 
     fun toggleDlc(dlc: String) {
         val ids = dlcIds(dlc)
-        val on = ids.none { logic.isOn(state, it) }
+        val on = !logic.dlcOn(state, dlc)
         sfx(UiSound.Button)
         changePool { setOn(ids, on) }
     }

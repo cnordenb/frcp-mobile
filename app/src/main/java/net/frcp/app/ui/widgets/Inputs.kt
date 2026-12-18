@@ -2,15 +2,10 @@ package net.frcp.app.ui.widgets
 
 import net.frcp.app.ui.nineSlice
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,23 +15,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -46,11 +32,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import net.frcp.app.device.Assets
 import net.frcp.app.ui.Ink
-import net.frcp.app.ui.Label
 import net.frcp.app.ui.LocalImages
 import net.frcp.app.ui.Tile
 import net.frcp.app.ui.drawPart
@@ -82,31 +65,12 @@ fun ParchmentSlider(value: Int, min: Int, max: Int, enabled: Boolean, onChange: 
         Modifier
             .fillMaxWidth()
             .height(30.dp)
-            .alpha(if (enabled) 1f else 0.55f)
+            .enabledLook(enabled)
             .semantics {
                 val steps = (max - min - 1).coerceAtLeast(0)
                 progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), min.toFloat()..max.toFloat(), steps)
-                if (enabled) {
-                    setProgress { v ->
-                        change(v.roundToInt().coerceIn(min, max))
-                        settled()
-                        true
-                    }
-                }
             }
-            .pointerInput(enabled, min, max) {
-                if (!enabled) return@pointerInput
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    down.consume()
-                    change(sliderValueAt(down.position.x, size.width.toFloat(), min, max))
-                    drag(down.id) {
-                        it.consume()
-                        change(sliderValueAt(it.position.x, size.width.toFloat(), min, max))
-                    }
-                    settled()
-                }
-            }
+            .sliderInput(enabled, min..max, change, settled)
             .drawBehind {
                 val w = size.width
                 val h = w * 25f / 340f
@@ -122,68 +86,28 @@ fun ParchmentSlider(value: Int, min: Int, max: Int, enabled: Boolean, onChange: 
     )
 }
 
-@Composable
-fun ParchmentDropdown(
-    options: List<String>,
-    selected: Int,
-    enabled: Boolean,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val arrow = LocalImages.current[Assets.ui("dropdown_button")]
-    var open by remember { mutableStateOf(false) }
-    var height by remember { mutableIntStateOf(0) }
-    var width by remember { mutableIntStateOf(0) }
-    Box(modifier.onSizeChanged { height = it.height; width = it.width }) {
-        Box(
-            Modifier
-                .width(160.dp)
-                .height(30.dp)
-                .alpha(if (enabled) 1f else 0.55f)
-                .background(Ink.Menu)
-                .border(1.dp, Ink.Brown)
-                .drawBehind {
-                    val w = 16.dp.toPx().roundToInt()
-                    val look = arrow.width / 2
-                    val at = IntOffset(size.width.roundToInt() - w, 0)
-                    val arrowSize = IntSize(w, size.height.roundToInt())
-                    drawPart(arrow, if (open) look else 0, 0, look, arrow.height, at, arrowSize)
-                }
-                .clickable(enabled = enabled, role = Role.DropdownList) { open = true }
-                .padding(start = 6.dp, end = 22.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) { Label(options[selected], size = 14.sp, color = Ink.Cream, oneLine = true) }
-        if (open) {
-            val listWidth = with(LocalDensity.current) { width.toDp() }
-            Popup(
-                offset = IntOffset(0, height),
-                onDismissRequest = { open = false },
-                properties = PopupProperties(focusable = true),
-            ) {
-                Column(Modifier.width(listWidth).background(Ink.Menu).border(1.dp, Ink.Brown).padding(2.dp)) {
-                    options.forEachIndexed { i, option ->
-                        DropdownOption(option) {
-                            open = false
-                            if (i != selected) onSelect(i)
-                        }
-                    }
-                }
-            }
-        }
+private fun Modifier.sliderInput(enabled: Boolean, range: IntRange, change: (Int) -> Unit, settled: () -> Unit) =
+    if (enabled) sliderSetter(range, change, settled).sliderDrag(range, change, settled) else this
+
+private fun Modifier.sliderSetter(range: IntRange, change: (Int) -> Unit, settled: () -> Unit) = semantics {
+    setProgress { v ->
+        change(v.roundToInt().coerceIn(range))
+        settled()
+        true
     }
 }
 
-@Composable
-private fun DropdownOption(text: String, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .background(if (pressed) Ink.Gold else Color.Transparent)
-            .clickable(source, null, onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 9.dp),
-    ) { Label(text, size = 14.sp, color = if (pressed) Ink.Text else Ink.Cream, oneLine = true) }
+private fun Modifier.sliderDrag(range: IntRange, change: (Int) -> Unit, settled: () -> Unit) = pointerInput(range) {
+    awaitEachGesture {
+        val down = awaitFirstDown()
+        down.consume()
+        change(sliderValueAt(down.position.x, size.width.toFloat(), range.first, range.last))
+        drag(down.id) {
+            it.consume()
+            change(sliderValueAt(it.position.x, size.width.toFloat(), range.first, range.last))
+        }
+        settled()
+    }
 }
 
 @Composable

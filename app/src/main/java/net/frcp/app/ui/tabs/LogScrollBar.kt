@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -119,7 +120,7 @@ private suspend fun PointerInputScope.trackPresses(bar: ScrollBarState) = corout
         if (down.position.y in top..top + bar.knobSize) {
             dragKnob(bar, down)
         } else {
-            pageTowards(scope, bar, down, if (down.position.y < top) -1 else 1)
+            pageTowards(scope, bar, down, pageDirection(down.position.y, top))
         }
     }
 }
@@ -143,11 +144,14 @@ private suspend fun AwaitPointerEventScope.pageTowards(
     dir: Int,
 ) {
     repeatWhileHeld(scope, down) { y ->
-        val t = bar.knobTop()
-        val reached = if (dir < 0) y >= t else y < t + bar.knobSize
-        !reached && bar.list.dispatchRawDelta(dir * bar.page()) != 0f
+        !knobReached(dir, y, bar.knobTop(), bar.knobSize) && bar.list.dispatchRawDelta(dir * bar.page()) != 0f
     }
 }
+
+private fun pageDirection(y: Float, knobTop: Float) = if (y < knobTop) -1 else 1
+
+private fun knobReached(dir: Int, y: Float, knobTop: Float, knobSize: Float) =
+    if (dir < 0) y >= knobTop else y < knobTop + knobSize
 
 private suspend fun PointerInputScope.pressAndRepeat(step: () -> Boolean) = coroutineScope {
     val scope = this
@@ -164,19 +168,33 @@ private suspend fun AwaitPointerEventScope.repeatWhileHeld(
     step: (Float) -> Boolean,
 ) {
     var y = down.position.y
-    val job = scope.launch {
-        if (!step(y)) return@launch
-        delay(FIRST_REPEAT_MILLIS)
-        while (step(y)) delay(REPEAT_MILLIS)
-    }
+    val job = scope.launch { repeatSteps { step(y) } }
     try {
-        while (true) {
-            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-            y = change.position.y
-            change.consume()
-            if (!change.pressed) break
-        }
+        followPress(down.id) { y = it }
     } finally {
         job.cancel()
     }
+}
+
+private suspend fun repeatSteps(step: () -> Boolean) {
+    if (!step()) return
+    delay(FIRST_REPEAT_MILLIS)
+    keepStepping(step)
+}
+
+private suspend fun keepStepping(step: () -> Boolean) {
+    while (step()) delay(REPEAT_MILLIS)
+}
+
+private suspend fun AwaitPointerEventScope.followPress(id: PointerId, moved: (Float) -> Unit) {
+    do {
+        val held = holdAt(awaitPointerEvent().changes.firstOrNull { it.id == id }, moved)
+    } while (held)
+}
+
+private fun holdAt(change: PointerInputChange?, moved: (Float) -> Unit): Boolean {
+    if (change == null) return false
+    moved(change.position.y)
+    change.consume()
+    return change.pressed
 }

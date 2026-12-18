@@ -14,6 +14,8 @@ class PickerView(logic: Logic, val state: PickerState, val flash: String?) {
     val drawn = logic.drawnCount(state)
     val remaining = logic.remainingIds(state)
     val current: Civ? = logic.round(state).lastOrNull()?.let { logic.civs[it.id] }
+    val name: String = flash ?: current?.name ?: "?"
+    val iconLabel = "${current?.name ?: "Random"}: play the jingle"
     val editionTotal = logic.editionTotal(state.edition)
 
     val drawnRounds: List<List<LogRow>> = state.log.asReversed().filter { it.isNotEmpty() }.map { r ->

@@ -21,9 +21,11 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) vm.onLaunch(intent?.dataString)
+        if (savedInstanceState == null) vm.onLaunch(launchLink())
         setContent { AppScreen(vm) }
     }
+
+    private fun launchLink() = intent?.dataString
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

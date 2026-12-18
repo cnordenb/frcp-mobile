@@ -1,3 +1,4 @@
+import itertools
 import re
 import subprocess
 import sys
@@ -15,6 +16,8 @@ CATEGORIES = [
 ]
 TEST = re.compile(r"@Test(?:\([^)]*\))?\s+fun\s+(?:t(\d+)_)?(\w+)\s*\(")
 STUB = "TO WRITE"
+ENTRY = re.compile(r"## Test (\d+)\n")
+LISTED = re.compile(r"- \[Test (\d+)\]\(#test-\d+\): (.*)$")
 
 
 def read(path):
@@ -25,78 +28,127 @@ def write(path, text):
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+def unimported(names, imports):
+    return [n for n in names if n not in imports]
+
+
+def check_imported(names, imports):
+    missing = unimported(names, imports)
+    if missing:
+        sys.exit("AllTests.kt lists classes it does not import: " + ", ".join(missing))
+
+
 def suite_files():
     text = read(SUITE)
     imports = dict((i.split(".")[-1], i) for i in re.findall(r"^import (net\.frcp\.app\.[\w.]+)$", text, re.M))
     names = re.findall(r"^\s+(\w+)::class,", text, re.M)
-    missing = [n for n in names if n not in imports]
-    if missing:
-        sys.exit("AllTests.kt lists classes it does not import: " + ", ".join(missing))
+    check_imported(names, imports)
     return [TESTS / (imports[n].replace(".", "/") + ".kt") for n in names]
 
 
+def indent_of(line):
+    return len(line) - len(line.lstrip())
+
+
+def next_text_line(lines, n):
+    return next((line for line in lines[n + 1:] if line.strip()), None)
+
+
+def stands_alone(lines, n, indent):
+    following = next_text_line(lines, n)
+    return following is None or indent_of(following) <= indent
+
+
+def closes(chunk):
+    return sum(line.count("{") - line.count("}") for line in chunk) <= 0
+
+
+def ends_at(lines, start, n, indent):
+    chunk = lines[start:n + 1]
+    return closes(chunk) if any("{" in line for line in chunk) else stands_alone(lines, n, indent)
+
+
 def last_line(lines, start):
-    indent = len(lines[start]) - len(lines[start].lstrip())
-    depth = 0
-    opened = False
-    for n in range(start, len(lines)):
-        depth += lines[n].count("{") - lines[n].count("}")
-        opened = opened or "{" in lines[n]
-        if opened and depth <= 0:
-            return n
-        following = next((line for line in lines[n + 1:] if line.strip()), None)
-        if not opened and (following is None or len(following) - len(following.lstrip()) <= indent):
-            return n
-    return len(lines) - 1
+    indent = indent_of(lines[start])
+    ends = (n for n in range(start, len(lines)) if ends_at(lines, start, n, indent))
+    return next(ends, len(lines) - 1)
+
+
+def def_line(lines, name):
+    return next(n for n, line in enumerate(lines) if re.search(r"\bfun\s+" + name + r"\s*\(", line))
+
+
+def first_annotated(lines, at):
+    above = list(itertools.takewhile(lambda line: line.strip().startswith("@"), reversed(lines[:at])))
+    return at - len(above)
+
+
+def span(first, last):
+    return f"lines {first + 1}-{last + 1}" if last > first else f"line {first + 1}"
 
 
 def residence(path, text, name):
     lines = text.split("\n")
-    at = next(n for n, line in enumerate(lines) if re.search(r"\bfun\s+" + name + r"\s*\(", line))
-    first = at
-    while first > 0 and lines[first - 1].strip().startswith("@"):
-        first -= 1
-    last = last_line(lines, at)
-    span = f"lines {first + 1}-{last + 1}" if last > first else f"line {first + 1}"
-    return f"`{path.relative_to(ROOT).as_posix()}`, {span}"
+    at = def_line(lines, name)
+    first = first_annotated(lines, at)
+    return f"`{path.relative_to(ROOT).as_posix()}`, {span(first, last_line(lines, at))}"
+
+
+def test_record(path, old, method, number, width):
+    name = f"t{number:0{width}d}_{method}"
+    return {"path": path, "old": old and int(old), "method": method, "number": number, "name": name}
+
+
+def numbered(files):
+    found = [(path, m.group(1), m.group(2)) for path in files for m in TEST.finditer(read(path))]
+    width = max(3, len(str(len(found))))
+    return [test_record(path, old, method, n, width) for n, (path, old, method) in enumerate(found, 1)]
+
+
+def in_file(tests, path):
+    return [t for t in tests if t["path"] == path]
+
+
+def rename_all(text, tests):
+    for t in tests:
+        text = re.sub(r"\bfun\s+(?:t\d+_)?" + t["method"] + r"\s*\(", "fun " + t["name"] + "(", text, count=1)
+    return text
+
+
+def renumber_file(path, tests):
+    mine = in_file(tests, path)
+    text = rename_all(read(path), mine)
+    write(path, text)
+    for t in mine:
+        t["residence"] = residence(path, text, t["name"])
 
 
 def renumber_code(files):
-    found = [(path, m.group(1), m.group(2)) for path in files for m in TEST.finditer(read(path))]
-    width = max(3, len(str(len(found))))
-    tests = []
-    for number, (path, old, method) in enumerate(found, 1):
-        tests.append({"path": path, "old": old and int(old), "method": method, "number": number})
-        tests[-1]["name"] = f"t{number:0{width}d}_{method}"
+    tests = numbered(files)
     for path in files:
-        text = read(path)
-        for t in (t for t in tests if t["path"] == path):
-            text = re.sub(r"\bfun\s+(?:t\d+_)?" + t["method"] + r"\s*\(", "fun " + t["name"] + "(", text, count=1)
-        write(path, text)
-        for t in (t for t in tests if t["path"] == path):
-            t["residence"] = residence(path, text, t["name"])
+        renumber_file(path, tests)
     return tests
 
 
 def old_entries(body):
-    entries = {}
-    for block in re.split(r"(?m)^(?=## Test \d+$)", body):
-        m = re.match(r"## Test (\d+)\n", block)
-        if m:
-            entries[int(m.group(1))] = block
-    return entries
+    blocks = re.split(r"(?m)^(?=## Test \d+$)", body)
+    return {int(ENTRY.match(b).group(1)): b for b in blocks if ENTRY.match(b)}
+
+
+def category_of(line, current):
+    return line if line in CATEGORIES else current
+
+
+def categorised(lines):
+    category = None
+    for line in lines:
+        category = category_of(line, category)
+        yield category, line
 
 
 def old_contents(body):
-    listed = {}
-    category = None
-    for line in body.split("\n"):
-        if line in CATEGORIES:
-            category = line
-        m = re.match(r"- \[Test (\d+)\]\(#test-\d+\): (.*)$", line)
-        if m:
-            listed[int(m.group(1))] = (category, m.group(2))
-    return listed
+    pairs = ((category, LISTED.match(line)) for category, line in categorised(body.split("\n")))
+    return {int(m.group(1)): (category, m.group(2)) for category, m in pairs if m}
 
 
 def words(method):
@@ -113,36 +165,57 @@ def entry(t, entries):
     return block.rstrip("\n") + "\n"
 
 
+def describe(t, listed):
+    category, t["text"] = listed.get(t["old"], (None, words(t["method"])))
+    return category
+
+
+def classify(tests, listed):
+    described = [(t, describe(t, listed)) for t in tests]
+    return {t["path"]: category for t, category in described if category}
+
+
+def listing(tests, by_class, category):
+    return [
+        f"- [Test {t['number']}](#test-{t['number']}): {t['text']}"
+        for t in tests if by_class.get(t["path"], CATEGORIES[0]) == category
+    ]
+
+
+def contents(tests, by_class):
+    out = []
+    for category in CATEGORIES:
+        out += [category, ""] + listing(tests, by_class, category) + [""]
+    return out
+
+
+def new_numbers(tests, entries):
+    return [t["number"] for t in tests if t["old"] not in entries]
+
+
 def rewrite_doc(tests):
     head, body = read(DOC).split(CONTENTS, 1)
     entries = old_entries(body)
-    listed = old_contents(body)
-    by_class = {}
-    for t in tests:
-        category, text = listed.get(t["old"], (None, words(t["method"])))
-        t["text"] = text
-        if category:
-            by_class[t["path"]] = category
-    out = [head.rstrip("\n"), "", CONTENTS, ""]
-    for category in CATEGORIES:
-        out += [category, ""]
-        out += [
-            f"- [Test {t['number']}](#test-{t['number']}): {t['text']}"
-            for t in tests if by_class.get(t["path"], CATEGORIES[0]) == category
-        ]
-        out.append("")
-    out += [entry(t, entries) for t in tests]
+    by_class = classify(tests, old_contents(body))
+    out = [head.rstrip("\n"), "", CONTENTS, ""] + contents(tests, by_class) + [entry(t, entries) for t in tests]
     write(DOC, "\n".join(out).rstrip("\n") + "\n")
-    return [t["number"] for t in tests if t["old"] not in entries]
+    return new_numbers(tests, entries)
+
+
+def moved_count(tests):
+    return sum(1 for t in tests if t["old"] != t["number"])
+
+
+def report_new(new):
+    if new:
+        print(f"Write the fields marked {STUB} in documentation/TESTS.md for: " + ", ".join(f"Test {n}" for n in new))
 
 
 def main():
     tests = renumber_code(suite_files())
     new = rewrite_doc(tests)
-    moved = sum(1 for t in tests if t["old"] != t["number"])
-    print(f"{len(tests)} tests, {moved} renumbered.")
-    if new:
-        print(f"Write the fields marked {STUB} in documentation/TESTS.md for: " + ", ".join(f"Test {n}" for n in new))
+    print(f"{len(tests)} tests, {moved_count(tests)} renumbered.")
+    report_new(new)
 
 
 main()

@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -72,16 +73,21 @@ internal fun ColumnScope.CivTiles(vm: PickerViewModel) {
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(TILE_GAP),
     ) {
-        for (row in civRows) {
-            Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
-                for (c in row) {
-                    val cell = Modifier.weight(1f).aspectRatio(1f)
-                    if (c != null) CivTile(c, state.isOn(c.id), font, { vm.toggleCiv(c.id) }, cell) else Spacer(cell)
-                }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
+        for (row in civRows) CivTileRow(vm, row, perRow, font)
     }
+}
+
+@Composable
+private fun CivTileRow(vm: PickerViewModel, row: List<Civ?>, perRow: Int, font: FontFamily) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+        for (c in row) CivTileCell(vm, c, font, Modifier.weight(1f).aspectRatio(1f))
+        repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun CivTileCell(vm: PickerViewModel, c: Civ?, font: FontFamily, modifier: Modifier) {
+    if (c != null) CivTile(c, vm.view.state.isOn(c.id), font, { vm.toggleCiv(c.id) }, modifier) else Spacer(modifier)
 }
 
 private fun Modifier.pinch(tilesARow: () -> Int, onChange: (Int) -> Unit) = pointerInput(Unit) {
@@ -91,13 +97,17 @@ private fun Modifier.pinch(tilesARow: () -> Int, onChange: (Int) -> Unit) = poin
         var zoom = 1f
         do {
             val event = awaitPointerEvent(PointerEventPass.Initial)
-            if (event.changes.count { it.pressed } > 1) {
-                zoom *= event.calculateZoom()
-                event.changes.forEach { it.consume() }
-                onChange(pinchedTilesARow(start, zoom))
-            }
+            zoom = pinchStep(event, zoom) { onChange(pinchedTilesARow(start, it)) }
         } while (event.changes.any { it.pressed })
     }
+}
+
+private fun pinchStep(event: PointerEvent, zoom: Float, onZoom: (Float) -> Unit): Float {
+    if (event.changes.count { it.pressed } < 2) return zoom
+    val next = zoom * event.calculateZoom()
+    event.changes.forEach { it.consume() }
+    onZoom(next)
+    return next
 }
 
 @Composable

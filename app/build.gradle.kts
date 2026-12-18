@@ -20,6 +20,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = providers.gradleProperty("frcpCoverage").isPresent
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -54,7 +57,7 @@ val webDir = rootProject.layout.projectDirectory.dir(webPath)
 val uiImages = listOf(
     "button", "button_pressed", "button_9slice", "button_pressed_9slice", "checkbox", "log_9slice", "panel_9slice",
     "off", "scrollbar_3slice", "scrollbar_knob", "share_icon", "slider", "slider_knob", "textfield_9slice",
-    "dropdown_button", "external",
+    "external",
 )
 
 tasks.register<Copy>("syncWebAssets") {

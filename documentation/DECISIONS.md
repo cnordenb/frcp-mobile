@@ -44,6 +44,15 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Code and files
 
+- **Every function stays under a CRAP score of 10**, by splitting it or by a test that a requirement or a bug
+  asks for; no test is written for the score. A `when` over the kinds of a sealed type or an enum is kept whole.
+  [2026-12-17 11:01:18](DEVLOG/DEVLOG1.md#110118-every-function-under-a-crap-score-of-10-but-three-and-the-tests-still-each-the-only-catcher-of-a-fault)
+- **A look chosen by one condition is one object**, such as `ButtonLook` and `MenuLook`, and small choices made in
+  many places are shared helpers: `Boolean.bit()`, `pressShift`, `enabledLook`.
+  [2026-12-17 11:01:18](DEVLOG/DEVLOG1.md#110118-every-function-under-a-crap-score-of-10-but-three-and-the-tests-still-each-the-only-catcher-of-a-fault)
+- **Whether a DLC counts as on is decided in `Logic.dlcOn`**, for the Pool tab and the view model alike; the Draw
+  tab's shown name is `PickerView.name`.
+  [2026-12-17 11:01:18](DEVLOG/DEVLOG1.md#110118-every-function-under-a-crap-score-of-10-but-three-and-the-tests-still-each-the-only-catcher-of-a-fault)
 - **The Pool tab has a list view and a tile view**, chosen by radio buttons in the options, tile view at first. List
   view is three columns that shrink to fit; tile view is civ tiles in the look of `aoe2civexplorer`'s, and only the
   civ tiles scroll. Replaced: civ tiles only, four to a row; before that, the list only.
@@ -61,6 +70,12 @@ an earlier one, the earlier one is named after it, with its own link.
   buttons drawn in code.
   [2026-12-15 09:56:12](DEVLOG/DEVLOG1.md#095612-the-pool-tab-in-list-view-or-tile-view-with-a-pinch-for-the-civ-tiles-to-a-row)
   [2026-12-15 10:59:46](DEVLOG/DEVLOG1.md#105946-a-slider-for-the-civ-tiles-to-a-row-five-at-first-and-radio-buttons-from-an-image)
+- **Four DLC toggles are hidden** to make room for the civ tiles: Lords of the West, Dawn of the Dukes, Dynasties of
+  India and The Last Khans. Their civs still toggle one by one. Replaced: the first three only.
+  [2026-12-17 10:14:22](DEVLOG/DEVLOG1.md#101422-last-khans-toggle-hidden-and-the-jingle-type-chosen-by-radio-buttons)
+- **The jingle type is chosen by radio buttons**, greyed out while jingles are off, each pair of radio buttons on a
+  line under its label. Replaced: a dropdown, now deleted with its image.
+  [2026-12-17 10:14:22](DEVLOG/DEVLOG1.md#101422-last-khans-toggle-hidden-and-the-jingle-type-chosen-by-radio-buttons)
 - **A civ tile that is off is grey, with the cross over its icon.**
   [2026-12-09 12:38:14](DEVLOG/DEVLOG1.md#123814-the-pool-tabs-civs-as-scrolling-civ-tiles)
 - **The civ tiles' names are in bold Cinzel**, under the SIL Open Font License 1.1, with its licence beside it in
@@ -87,6 +102,11 @@ an earlier one, the earlier one is named after it, with its own link.
 
 ## Tests
 
+- **Coverage is written only when asked**, by `-PfrcpCoverage`, with the Android Gradle plugin's own JaCoCo; Kover
+  was not added.
+  [2026-12-17 11:01:18](DEVLOG/DEVLOG1.md#110118-every-function-under-a-crap-score-of-10-but-three-and-the-tests-still-each-the-only-catcher-of-a-fault)
+- **PIT stands in for mutator** while mutator cannot run here; a kill that differs between two runs is dropped.
+  [2026-12-17 11:01:18](DEVLOG/DEVLOG1.md#110118-every-function-under-a-crap-score-of-10-but-three-and-the-tests-still-each-the-only-catcher-of-a-fault)
 - **A test is kept only if it alone catches some fault**, by a kill matrix of PIT's mutants, or checks what PIT
   does not mutate: data, assets, fixtures, colours and the source.
   [2026-12-15 11:39:55](DEVLOG/DEVLOG1.md#113955-the-tests-pruned-to-those-that-alone-catch-a-fault)

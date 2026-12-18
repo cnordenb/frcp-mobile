@@ -25,6 +25,16 @@ class Sounds(private val assets: AssetManager) : SoundPlayer {
     private class Clip(val player: MediaPlayer) {
         var prepared = false
         var startWhenPrepared = false
+
+        fun onPrepared(player: MediaPlayer) {
+            prepared = true
+            if (startWhenPrepared) startNow(player)
+        }
+
+        private fun startNow(player: MediaPlayer) {
+            startWhenPrepared = false
+            player.start()
+        }
     }
 
     private val clips = LinkedHashMap<String, Clip>(16, 0.75f, true)
@@ -37,22 +47,22 @@ class Sounds(private val assets: AssetManager) : SoundPlayer {
     override fun play(path: String) {
         stop()
         val c = clip(path) ?: return
+        start(c)
+    }
+
+    private fun start(c: Clip) {
         playing = c
-        if (!c.prepared) {
-            c.startWhenPrepared = true
-            return
-        }
-        if (c.player.currentPosition != 0) c.player.seekTo(0)
-        c.player.start()
+        if (c.prepared) restart(c.player) else c.startWhenPrepared = true
     }
 
     fun stop() {
-        val c = playing ?: return
+        playing?.let(::halt)
+    }
+
+    private fun halt(c: Clip) {
         playing = null
         c.startWhenPrepared = false
-        if (!c.prepared) return
-        if (c.player.isPlaying) c.player.pause()
-        c.player.seekTo(0)
+        if (c.prepared) rewind(c.player)
     }
 
     override fun release() {
@@ -61,8 +71,9 @@ class Sounds(private val assets: AssetManager) : SoundPlayer {
         clips.clear()
     }
 
-    private fun clip(path: String): Clip? {
-        clips[path]?.let { return it }
+    private fun clip(path: String): Clip? = clips[path] ?: newClip(path)
+
+    private fun newClip(path: String): Clip? {
         val c = runCatching { create(path) }.getOrNull() ?: return null
         clips[path] = c
         trim()
@@ -84,29 +95,31 @@ class Sounds(private val assets: AssetManager) : SoundPlayer {
             player.release()
             throw e
         }
-        player.setOnPreparedListener {
-            c.prepared = true
-            if (c.startWhenPrepared) {
-                c.startWhenPrepared = false
-                it.start()
-            }
-        }
+        player.setOnPreparedListener(c::onPrepared)
         player.setOnErrorListener { _, _, _ -> true }
         player.prepareAsync()
         return c
     }
 
     private fun trim() {
-        val it = clips.values.iterator()
-        while (clips.size > CACHE_SIZE && it.hasNext()) {
-            val c = it.next()
-            if (c === playing) continue
+        val spare = clips.entries.filter { it.value !== playing }
+        for ((path, c) in spare.take((clips.size - CACHE_SIZE).coerceAtLeast(0))) {
             c.player.release()
-            it.remove()
+            clips.remove(path)
         }
     }
 
     private companion object {
         const val CACHE_SIZE = 12
+
+        fun restart(player: MediaPlayer) {
+            if (player.currentPosition != 0) player.seekTo(0)
+            player.start()
+        }
+
+        fun rewind(player: MediaPlayer) {
+            if (player.isPlaying) player.pause()
+            player.seekTo(0)
+        }
     }
 }

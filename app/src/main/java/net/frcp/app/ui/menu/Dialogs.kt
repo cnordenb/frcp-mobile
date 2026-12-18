@@ -1,5 +1,6 @@
 package net.frcp.app.ui.menu
 
+import android.view.Window
 import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -54,9 +55,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import net.frcp.app.BuildConfig
 import net.frcp.app.device.Assets
-import net.frcp.app.logic.Civ
-import net.frcp.app.logic.Edition
-import net.frcp.app.logic.Picker
+import net.frcp.app.logic.Logic
 import net.frcp.app.logic.SharedLink
 import net.frcp.app.picker.Dialog
 import net.frcp.app.picker.PickerViewModel
@@ -91,17 +90,7 @@ fun ParchmentDialog(
 ) {
     val wholeScreen = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     WindowDialog(onDismissRequest = onDismiss, properties = wholeScreen) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        LaunchedEffect(window) {
-            window ?: return@LaunchedEffect
-            window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
-            withFrameNanos { }
-            WindowCompat.getInsetsController(window, window.decorView).apply {
-                isAppearanceLightStatusBars = true
-                isAppearanceLightNavigationBars = true
-            }
-        }
+        UndimmedWindow(dialogWindow())
         val dismiss by rememberUpdatedState(onDismiss)
         val panel = LocalImages.current.nineSlice(Assets.ui("panel_9slice"), 64)
         Box(
@@ -114,6 +103,24 @@ fun ParchmentDialog(
         ) {
             Panel(panel, title, buttons, content)
         }
+    }
+}
+
+@Composable
+private fun dialogWindow() = (LocalView.current.parent as? DialogWindowProvider)?.window
+
+@Composable
+private fun UndimmedWindow(window: Window?) {
+    LaunchedEffect(window) { if (window != null) undim(window) }
+}
+
+private suspend fun undim(window: Window) {
+    window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+    withFrameNanos { }
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+        isAppearanceLightStatusBars = true
+        isAppearanceLightNavigationBars = true
     }
 }
 
@@ -228,20 +235,33 @@ private fun OpenLinkDialog(vm: PickerViewModel) {
             text = it
             wrong = false
         }, ::open, Modifier.focusRequester(focus))
-        if (wrong) Text("That isn't a Fresh Random Civ Picker link.", Ink.Error)
+        NotALink(wrong)
         LaunchedEffect(Unit) { focus.requestFocus() }
     }
 }
 
 @Composable
+private fun NotALink(wrong: Boolean) {
+    if (wrong) Text("That isn't a Fresh Random Civ Picker link.", Ink.Error)
+}
+
+private fun leftOut(logic: Logic, link: SharedLink) =
+    logic.displayOrder.filter { logic.inEdition(it, link.edition) && !link.enabled[it.id] }.map { it.name }
+
+private fun poolText(logic: Logic, link: SharedLink): String {
+    val leftOut = leftOut(logic, link).takeIf { it.size in 1..12 }?.let { ". Left out: ${it.joinToString(", ")}" }
+    return "${link.enabled.count { it }} of ${logic.editionTotal(link.edition)} civs" + leftOut.orEmpty()
+}
+
+private fun roundText(logic: Logic, link: SharedLink) =
+    if (link.draws.isEmpty()) "Nothing drawn. Loading the link starts a new round."
+    else "${link.draws.size} drawn: ${link.draws.joinToString(", ") { logic.civs[it].name }}"
+
+@Composable
 private fun PreviewDialog(vm: PickerViewModel, link: SharedLink) {
     val logic = vm.logic
-    val enabled = link.enabled.count { it }
-    val out = logic.displayOrder.filter { logic.inEdition(it, link.edition) && !link.enabled[it.id] }.map { it.name }
-    val leftOut = if (out.isNotEmpty() && out.size <= 12) ". Left out: ${out.joinToString(", ")}" else ""
-    val pool = "$enabled of ${logic.editionTotal(link.edition)} civs" + leftOut
-    val round = if (link.draws.isEmpty()) "Nothing drawn. Loading the link starts a new round."
-    else "${link.draws.size} drawn: ${link.draws.joinToString(", ") { logic.civs[it].name }}"
+    val pool = poolText(logic, link)
+    val round = roundText(logic, link)
     ParchmentDialog("Open Shared Link", vm::closeDialog, {
         DialogButton("Load Link") { vm.loadPreviewedLink(link) }
         DialogButton("Cancel", vm::closeDialog)
