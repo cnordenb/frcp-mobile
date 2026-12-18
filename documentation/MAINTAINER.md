@@ -321,6 +321,8 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
   cells and no civ moves when the edition changes (`civGrid`).
 - `HIDDEN_DLC_TOGGLES` names the DLC toggles left out to make room for the civ tiles: west, dukes, india and khans.
   Their civs still toggle one by one. To make more room, add a DLC's key from `data.json` there.
+- The DLC toggles' section is as tall in every edition as three rows of them (`DLC_SECTION`), with an edition's
+  fewer or larger DLC toggles centred in it, so the civs start at the same height whatever the edition.
 - An edition's row shows its icon from the DLC atlas, in the pressed look while pressed or chosen.
 
 ### The menu and the dialogs

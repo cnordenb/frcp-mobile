@@ -57,6 +57,12 @@ private const val LIST_COLUMNS = 3
 
 private val CIV_ROW = 24.dp
 
+private val DLC_ROW = 22.dp
+
+private val DLC_ROW_GAP = 2.dp
+
+private val DLC_SECTION = DLC_ROW * 3 + DLC_ROW_GAP * 2
+
 internal fun shownDlcToggles(edition: Edition) = edition.dlcToggles.filter { it !in HIDDEN_DLC_TOGGLES }
 
 internal fun civGrid(logic: Logic, ed: String, perRow: Int): List<List<Civ?>> =
@@ -126,8 +132,9 @@ private fun DlcToggles(vm: PickerViewModel, info: Edition) {
     val state = vm.view.state
     val dlcAtlas = LocalImages.current[Assets.DLC_ATLAS]
     val dlcIcons = remember(logic) { logic.dlcs.values.filter { it.hasIcon }.map { it.key } }
-    val rowHeight = maxOf(info.toggleSize, 22).dp
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val rowHeight = maxOf(info.toggleSize.dp, DLC_ROW)
+    val rows = Arrangement.spacedBy(DLC_ROW_GAP, Alignment.CenterVertically)
+    Column(Modifier.height(DLC_SECTION), verticalArrangement = rows) {
         for (pair in shownDlcToggles(info).chunked(2)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { dlc ->

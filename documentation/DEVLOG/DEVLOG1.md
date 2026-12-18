@@ -6,6 +6,7 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
 - [2026-12-09](#2026-12-09)
 - [2026-12-15](#2026-12-15)
 - [2026-12-17](#2026-12-17)
+- [2026-12-18](#2026-12-18)
 
 ## 2026-11-20
 
@@ -471,3 +472,29 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
    named as not working here until Developer Mode is on.
 2. **The survivors.** Should tests be written for surviving mutants where a requirement covers the behaviour they
    change? Proposal: not now; go through them when a requirement is next worked on.
+
+## 2026-12-18
+
+### 12:01:30: the DLC toggles' section as tall in every edition, so the civs start at one height
+
+#### What changed
+
+- **Why.** The DLC toggles' section was as tall as its rows: three rows in the Definitive Edition, two larger in the
+  HD Edition, one in Age of Kings. The civs below it started higher in the two older editions, 17 and 49 pixels on a
+  screenshot 720 wide, and in list view their rows stood further apart, so a civ moved when the edition changed.
+- **The section.** `DlcToggles` in `PoolTab.kt` now has the height `DLC_SECTION`, that of three rows of 22 dp with
+  their gaps of 2 dp, which is the Definitive Edition's. An edition's rows are centred in it. The DLC toggles
+  themselves are as before. The list view and the tile view both start below it.
+- **Tests.** 222, unchanged. This is not a requirement, so no test was written for it (Rule 25).
+- **Checked.** All 222 tests passed; the release build and lint ran without error. The tallest section of the three
+  editions, by the sizes in `data.json`, is the Definitive Edition's 70 dp, against 62 dp and 45 dp, so none is cut.
+  dryer found no duplication, and crapper no new function at a CRAP score of 10 or more.
+- **Documents.** `MAINTAINER.md`: the Pool tab. `DECISIONS.md`.
+- **Tools' leftovers.** `target/`, `.metrics/` and the mutation testing files of 2026-12-17 were moved to
+  `deletion/`, which git ignores, and that folder was then emptied. The lists of survivors named at 11:01:18 on
+  2026-12-17 are gone with it; a new run of PIT would write them again.
+
+#### Not done
+
+- The app was not tried on a phone or an emulator, so the civs' height against the line was not seen.
+- The questions of 11:01:18 on 2026-12-17 and of 11:39:55 on 2026-12-15 are still open.

@@ -53,6 +53,9 @@ an earlier one, the earlier one is named after it, with its own link.
 - **Whether a DLC counts as on is decided in `Logic.dlcOn`**, for the Pool tab and the view model alike; the Draw
   tab's shown name is `PickerView.name`.
   [2026-12-17 11:01:18](DEVLOG/DEVLOG1.md#110118-every-function-under-a-crap-score-of-10-but-three-and-the-tests-still-each-the-only-catcher-of-a-fault)
+- **The DLC toggles' section is as tall in every edition** as the Definitive Edition's three rows, an edition's rows
+  centred in it, so no civ moves when the edition changes. It is no requirement and has no test.
+  [2026-12-18 12:01:30](DEVLOG/DEVLOG1.md#120130-the-dlc-toggles-section-as-tall-in-every-edition-so-the-civs-start-at-one-height)
 - **The Pool tab has a list view and a tile view**, chosen by radio buttons in the options, tile view at first. List
   view is three columns that shrink to fit; tile view is civ tiles in the look of `aoe2civexplorer`'s, and only the
   civ tiles scroll. Replaced: civ tiles only, four to a row; before that, the list only.
