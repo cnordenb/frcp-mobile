@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
 fun Dialogs(vm: PickerViewModel) {
     when (val d = vm.dialog) {
         null -> Unit
-        Dialog.Options -> OptionsDialog(vm)
+        is Dialog.Options -> OptionsDialog(vm, d.page)
         Dialog.About -> AboutDialog(vm)
         Dialog.OpenLink -> OpenLinkDialog(vm)
         is Dialog.Preview -> PreviewDialog(vm, d.link)

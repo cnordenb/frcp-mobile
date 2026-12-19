@@ -56,6 +56,12 @@ an earlier one, the earlier one is named after it, with its own link.
 - **The DLC toggles' section is as tall in every edition** as the Definitive Edition's three rows, an edition's rows
   centred in it, so no civ moves when the edition changes. It is no requirement and has no test.
   [2026-12-18 12:01:30](DEVLOG/DEVLOG1.md#120130-the-dlc-toggles-section-as-tall-in-every-edition-so-the-civs-start-at-one-height)
+- **The options are on two options pages, General and Interface**, opened on General every time. The arrow button
+  with no page to go to is greyed out. Both pages are laid out at once, so the dialog keeps one height.
+  [2026-12-18 17:39:30](DEVLOG/DEVLOG1.md#173930-the-options-on-two-pages-and-civs-of-older-editions-that-can-compact)
+- **An older edition's civs can compact**, in list view and tile view alike, by `compactCivs` in the settings; a new
+  installation keeps them in their places.
+  [2026-12-18 17:39:30](DEVLOG/DEVLOG1.md#173930-the-options-on-two-pages-and-civs-of-older-editions-that-can-compact)
 - **The Pool tab has a list view and a tile view**, chosen by radio buttons in the options, tile view at first. List
   view is three columns that shrink to fit; tile view is civ tiles in the look of `aoe2civexplorer`'s, and only the
   civ tiles scroll. Replaced: civ tiles only, four to a row; before that, the list only.

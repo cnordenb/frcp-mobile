@@ -34,6 +34,8 @@ DLC toggle - a control on the Pool tab that switches all civs of one DLC on or o
 civ tile - a civ on the Pool tab as its icon in a box above its name; a tap switches the civ on or off
 list view - the Pool tab showing its civs as a list of icons and names in three columns, shrunk to fit
 tile view - the Pool tab showing its civs as civ tiles, 3 to 8 to a row, in a grid that scrolls
+options page - one of the two pages of the options, General or Interface, turned by its arrow buttons
+compact - of the Pool tab's civs: to close up the places that civs newer than the edition would leave empty
 pinch - two fingers' stroke on the tile view: apart leaves fewer civ tiles to a row, together more
 page art - the app's own images of the parchment and its three tab strips, in app/src/main/assets/images/ui/
 atlas - one image that holds many icons side by side in cells, e.g. dlc_atlas.webp

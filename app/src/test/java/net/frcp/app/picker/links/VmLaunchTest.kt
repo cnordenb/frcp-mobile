@@ -42,58 +42,58 @@ class VmLaunchTest {
     private fun linkTextTaken() = linkDialog().also { it.vm.openLinkText("1B__________.KF") }
 
     @Test
-    fun t126_openingTheAppTwiceStartsOneNewRound() {
+    fun t130_openingTheAppTwiceStartsOneNewRound() {
         assertEquals(2, visitedTwice().vm.view.state.log.size)
     }
 
     @Test
-    fun t127_openingTheAppTwiceDrawsOnceOnLoad() {
+    fun t131_openingTheAppTwiceDrawsOnceOnLoad() {
         assertEquals(1, visitedTwice().round.size)
     }
 
     @Test
-    fun t128_drawOnLoadIsSilent() {
+    fun t132_drawOnLoadIsSilent() {
         assertEquals(emptyList<String>(), visitedTwice().sounds.played)
     }
 
     @Test
-    fun t129_shareLinkOpensAtTheSameEditionInAnotherPicker() {
+    fun t133_shareLinkOpensAtTheSameEditionInAnotherPicker() {
         assertEquals("HD", opened(sharedLink(sharing(), true)).vm.view.state.edition)
     }
 
     @Test
-    fun t130_shareLinkOpensAtTheSamePoolInAnotherPicker() {
+    fun t134_shareLinkOpensAtTheSamePoolInAnotherPicker() {
         val from = sharing()
         assertEquals(from.vm.view.pool, opened(sharedLink(from, true)).vm.view.pool)
     }
 
     @Test
-    fun t131_openLinkDialogTurnsDownTextThatIsNotALink() {
+    fun t135_openLinkDialogTurnsDownTextThatIsNotALink() {
         assertFalse(linkDialog().vm.openLinkText("hello"))
     }
 
     @Test
-    fun t132_textThatIsNotALinkSoundsTheError() {
+    fun t136_textThatIsNotALinkSoundsTheError() {
         assertEquals(ERROR_SOUND, otherTextTried().lastSound)
     }
 
     @Test
-    fun t133_textThatIsNotALinkLeavesTheDialogOpen() {
+    fun t137_textThatIsNotALinkLeavesTheDialogOpen() {
         assertEquals(Dialog.OpenLink, otherTextTried().vm.dialog)
     }
 
     @Test
-    fun t134_openLinkDialogTakesALinkWithoutItsAddress() {
+    fun t138_openLinkDialogTakesALinkWithoutItsAddress() {
         assertTrue(linkDialog().vm.openLinkText("1B__________.KF"))
     }
 
     @Test
-    fun t135_linkTakenByTheDialogClosesIt() {
+    fun t139_linkTakenByTheDialogClosesIt() {
         assertNull(linkTextTaken().vm.dialog)
     }
 
     @Test
-    fun t136_linkTakenByTheDialogLoads() {
+    fun t140_linkTakenByTheDialogLoads() {
         assertEquals(listOf(HD_ROUND), namedLog(linkTextTaken().vm.view.state))
     }
 }

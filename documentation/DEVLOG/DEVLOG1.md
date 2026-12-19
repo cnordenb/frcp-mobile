@@ -498,3 +498,73 @@ Part 1 of the development log. The decisions made in the log are listed in [DECI
 
 - The app was not tried on a phone or an emulator, so the civs' height against the line was not seen.
 - The questions of 11:01:18 on 2026-12-17 and of 11:39:55 on 2026-12-15 are still open.
+
+### 12:49:14: requirements 46 to 54 drafted, on two pages of options and on civs that compact
+
+#### What changed
+
+- **Draft.** `documentation/draft_REQUIREMENTS.md` holds nine drafted requirements, 46 to 54: the options on two
+  pages, General and Interface, each fitting on the screen, with buttons between them; and a choice, by radio
+  buttons, of whether the civs of the Pool tab keep their places or compact when an older edition is chosen. They
+  say what the app does, not how it looks. The earlier draft, now Requirements 39 to 45, was no longer in the file.
+- **Not built.** Nothing in the code changed. How the buttons look is not drafted: square, as high as the OK
+  button, of `button_9slice` with `arrow-left.png` and `arrow-right.png`, left of the OK button.
+
+#### Questions
+
+1. **First page.** The draft opens the options on General (50). Should they open there every time, or on the page
+   last shown? Proposal: General every time.
+2. **The ends.** On the last page, does the button to the next page go round to the first, or is it greyed?
+   Proposal: greyed, as only two pages exist.
+3. **The default.** The draft keeps the civs in their places on a new installation (54), as the app does now.
+   Proposal: so.
+4. **Which views compact.** Does the choice hold for the list view and the tile view alike? Proposal: both.
+5. **When the app opens.** "Every other setting" puts the two settings under "When the app opens" on Interface
+   with the display settings. Is that meant? Proposal: yes, as drafted.
+
+### 17:39:30: the options on two pages, and civs of older editions that can compact
+
+#### What changed
+
+- **Why.** Requirements 46 to 54, drafted at 12:49:14, are now in `REQUIREMENTS.md`, and were built.
+- **Options pages.** `OptionsPage` in `PickerView.kt` has General and Interface. The page shown is part of the
+  dialog, `Dialog.Options(page)`. `openOptions` opens on General; `turnOptionsPage` in the view model goes one page
+  on or back and does nothing at the ends.
+- **The dialog.** `OptionsDialog.kt` shows General with sound and continuous freshness, and Interface with display
+  and "When the app opens". Its title names the page, as "Options: General". Both pages are laid out and only the
+  one shown is placed, so the dialog is as tall on both and its buttons do not move.
+- **Arrow buttons.** `ArrowButton` in `Controls.kt` is square, 34 dp like the OK button's height, of
+  `button_9slice` with `arrow-left.png` or `arrow-right.png` on it, greyed out when there is no page to go to. The
+  two sit left of the OK button. `ShareButton` and it share `ButtonIcon`. `placed` moved from `AppScreen.kt` to
+  `Controls.kt`, where the tabs and the options pages both use it.
+- **Compacting.** `compactCivs` is a new setting, off at first, chosen by two radio buttons, "Keep places" and
+  "Compact", under display on the Interface page. With it on, `civGrid` leaves out the places of civs newer than
+  the edition, in list view and tile view alike.
+- **Tests.** 227, up from 222. Tests 84 to 87 check the two pages, the page the options open on, and the next and
+  previous page; Test 213 checks that compacted civs leave no place empty. Tests 65 and 66 now carry
+  `compactCivs`, so Test 65 covers Requirement 54. Tests after 83 were renumbered.
+- **Checked.** All 227 tests passed. With the default page, the turn's direction and the compacting each turned
+  round on purpose, Tests 85, 86, 87 and 213 failed, and Test 209 with them; the code was put back. The release
+  build and lint ran without error. crapper found no new function at a CRAP score of 10 or more, dryer no
+  duplication. `bash .github/scripts/check-rules.sh` passed.
+- **Answers.** The five questions of 12:49:14, in
+  [requirements 46 to 54 drafted](#124914-requirements-46-to-54-drafted-on-two-pages-of-options-and-on-civs-that-compact),
+  were not answered before the build, so their proposals were built: General every time (1), a greyed button at
+  the ends (2), places kept at first (3), both views compact (4), "When the app opens" on Interface (5).
+- **Documents.** `TESTS.md`: Tests 84 to 87 and 213, Test 65, and the numbers after 83. `MAINTAINER.md`: the
+  settings, the Pool tab, the options. `TERMINOLOGY.md`: options page, compact. `DECISIONS.md`.
+
+#### Not done
+
+- The app was not tried on a phone or an emulator. That each page fits on the screen without scrolling
+  (Requirement 49) was not seen and has no test; by the screenshot of the old options, 360 dp wide and 800 dp
+  high, both pages fit with room to spare. A page too tall for a small screen would still scroll.
+- Which setting is on which page (Requirements 47 and 48) and the radio buttons' place (53) have no test: they are
+  in the screen's code, which the tests cannot run.
+- mutator was not run; it still cannot here, see 11:01:18 on 2026-12-17.
+
+#### Questions
+
+1. **The five proposals.** They are built as listed under Answers. Should any be otherwise?
+2. **The words.** The radio buttons read "Civs of older editions: Keep places / Compact", and the title "Options:
+   General". Are these the words wanted?

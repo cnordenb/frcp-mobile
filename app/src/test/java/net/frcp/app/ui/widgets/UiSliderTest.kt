@@ -10,12 +10,12 @@ class UiSliderTest {
     private val imageWidth = 340f
     private val grooveStart = 32f
     @Test
-    fun t187_sliderWithASingleValueKeepsItsKnobAtTheStart() {
+    fun t191_sliderWithASingleValueKeepsItsKnobAtTheStart() {
         assertEquals(grooveStart / imageWidth, sliderKnobAt(5, 5, 5), 1e-6f)
     }
 
     @Test
-    fun t188_fingerOnTheKnobReadsItsValueForEveryValueAndWidth() {
+    fun t192_fingerOnTheKnobReadsItsValueForEveryValueAndWidth() {
         val misread = listOf(240f, 340f, 1000f).flatMap { width ->
             (1..28).filter { v -> sliderValueAt(width * sliderKnobAt(v, 1, 28), width, 1, 28) != v }
                 .map { v -> "$v at $width px" }
@@ -24,7 +24,7 @@ class UiSliderTest {
     }
 
     @Test
-    fun t189_fingerRightOfTheSliderReadsTheMaximum() {
+    fun t193_fingerRightOfTheSliderReadsTheMaximum() {
         assertEquals(28, sliderValueAt(1000f, imageWidth, 1, 28))
     }
 }

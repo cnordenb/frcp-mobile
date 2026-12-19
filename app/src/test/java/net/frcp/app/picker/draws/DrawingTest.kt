@@ -29,12 +29,12 @@ class DrawingTest {
     private fun noRandomSourceDrawn() = TestPicker(rng = null).also { it.vm.draw() }
 
     @Test
-    fun t084_drawAfterAWholePoolStartsASecondRoundInEveryEdition() {
+    fun t088_drawAfterAWholePoolStartsASecondRoundInEveryEdition() {
         assertEquals(EDITIONS.map { 2 }, EDITIONS.map { wholePoolDrawn(it, extra = 1).vm.view.state.log.size })
     }
 
     @Test
-    fun t085_swipeLeftShowsTheCivItThenDraws() {
+    fun t089_swipeLeftShowsTheCivItThenDraws() {
         val p = TestPicker()
         val shown = mutableListOf<Int?>()
         val drawn = mutableListOf<Int?>()
@@ -47,24 +47,24 @@ class DrawingTest {
     }
 
     @Test
-    fun t086_drawFromAnEmptyPoolSaysThePoolIsEmpty() {
+    fun t090_drawFromAnEmptyPoolSaysThePoolIsEmpty() {
         assertEquals("Empty pool!", emptyPoolDrawn().vm.view.flash)
     }
 
     @Test
-    fun t087_drawFromAnEmptyPoolSoundsTheError() {
+    fun t091_drawFromAnEmptyPoolSoundsTheError() {
         assertEquals(ERROR_SOUND, emptyPoolDrawn().lastSound)
     }
 
     @Test
-    fun t088_emptyPoolMessageGoesWhenThePoolChanges() {
+    fun t092_emptyPoolMessageGoesWhenThePoolChanges() {
         val p = emptyPoolDrawn()
         p.vm.toggleCiv(idOf("Celts"))
         assertNull(p.vm.view.flash)
     }
 
     @Test
-    fun t089_drawWithoutARandomSourceSaysWhy() {
+    fun t093_drawWithoutARandomSourceSaysWhy() {
         assertEquals("No random source", noRandomSourceDrawn().vm.view.flash)
     }
 }

@@ -26,6 +26,7 @@ data class Settings(
     val autoToggle: Boolean = false,
     val poolTiles: Boolean = true,
     val tilesARow: Int = TILES_DEFAULT,
+    val compactCivs: Boolean = false,
 ) {
     val freshness get() = Freshness(fresh, freshN)
 
@@ -46,6 +47,7 @@ data class Settings(
         put("autoToggle", autoToggle)
         put("poolTiles", poolTiles)
         put("tilesARow", tilesARow)
+        put("compactCivs", compactCivs)
     }.toString()
 
     companion object {
@@ -74,6 +76,7 @@ data class Settings(
                 autoToggle = bool("autoToggle", d.autoToggle),
                 poolTiles = bool("poolTiles", d.poolTiles),
                 tilesARow = tilesOf(primitive(data["tilesARow"])?.doubleOrNull) ?: d.tilesARow,
+                compactCivs = bool("compactCivs", d.compactCivs),
             )
         }
 

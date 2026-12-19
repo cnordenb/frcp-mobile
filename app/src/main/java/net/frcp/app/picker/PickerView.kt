@@ -37,8 +37,16 @@ sealed interface Effect {
     data object LoadPreset : Effect
 }
 
+enum class OptionsPage {
+    General,
+    Interface,
+    ;
+
+    fun turned(step: Int) = entries.getOrNull(ordinal + step)
+}
+
 sealed interface Dialog {
-    data object Options : Dialog
+    data class Options(val page: OptionsPage) : Dialog
     data object About : Dialog
     data object OpenLink : Dialog
     data class Preview(val link: SharedLink) : Dialog

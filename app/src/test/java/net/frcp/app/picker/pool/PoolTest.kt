@@ -23,19 +23,19 @@ class PoolTest {
     private fun celtsToggled(times: Int) = TestPicker().also { p -> repeat(times) { p.vm.toggleCiv(celts) } }
 
     @Test
-    fun t152_togglingACivSoundsTheClick() {
+    fun t156_togglingACivSoundsTheClick() {
         assertEquals(uiSound(UiSound.Click), celtsToggled(1).lastSound)
     }
 
     @Test
-    fun t153_disableAllTurnsEveryCivOff() {
+    fun t157_disableAllTurnsEveryCivOff() {
         val p = TestPicker(makeState(edition = "HD"))
         p.vm.disableAll()
         assertEquals(emptyList<Int>(), p.vm.view.pool)
     }
 
     @Test
-    fun t154_enableAllTurnsOnTheEditionsCivs() {
+    fun t158_enableAllTurnsOnTheEditionsCivs() {
         val p = TestPicker(makeState(edition = "HD"))
         p.vm.disableAll()
         p.vm.enableAll()

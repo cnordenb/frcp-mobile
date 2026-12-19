@@ -15,6 +15,8 @@ object Assets {
 
     fun ui(name: String) = "images/ui/$name.webp"
 
+    fun arrow(side: String) = "images/ui/arrow-$side.png"
+
     fun page(name: String) = "images/ui/$name.png"
     fun jingle(file: String, legacy: Boolean) = if (legacy) "sounds/civ/legacy/$file.webm" else "sounds/civ/$file.webm"
     fun uiSound(name: String) = "sounds/ui/$name.webm"

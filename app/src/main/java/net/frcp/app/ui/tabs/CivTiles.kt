@@ -63,7 +63,8 @@ internal fun ColumnScope.CivTiles(vm: PickerViewModel) {
     val logic = vm.logic
     val state = vm.view.state
     val perRow = vm.settings.tilesARow
-    val civRows = remember(logic, state.edition, perRow) { civGrid(logic, state.edition, perRow) }
+    val compact = vm.settings.compactCivs
+    val civRows = remember(logic, state.edition, perRow, compact) { civGrid(logic, state.edition, perRow, compact) }
     val font = tileFont()
     Column(
         Modifier

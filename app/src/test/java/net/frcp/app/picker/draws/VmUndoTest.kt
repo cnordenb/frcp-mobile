@@ -30,7 +30,7 @@ class VmUndoTest {
     private fun undone(draws: Int, undos: Int) = drawnPicker(draws).also { p -> repeat(undos) { p.vm.undo() } }
 
     @Test
-    fun t095_undoTakesBackAReset() {
+    fun t099_undoTakesBackAReset() {
         val p = drawnPicker(3)
         val three = p.round
         p.vm.reset()
@@ -39,7 +39,7 @@ class VmUndoTest {
     }
 
     @Test
-    fun t096_undoPlaysTheJingleOfTheCivItGoesBackTo() {
+    fun t100_undoPlaysTheJingleOfTheCivItGoesBackTo() {
         val p = drawnPicker(3)
         val second = p.round[1]
         p.vm.undo()
@@ -47,31 +47,31 @@ class VmUndoTest {
     }
 
     @Test
-    fun t097_redoneStepsAreSaved() {
+    fun t101_redoneStepsAreSaved() {
         val (p, three) = undoneAndRedone()
         assertEquals(listOf(three, emptyList()), p.saved!!.log.map { r -> r.map { it.id } })
     }
 
     @Test
-    fun t098_redoAfterANewDrawSoundsTheError() {
+    fun t102_redoAfterANewDrawSoundsTheError() {
         val p = drawnAfterUndo()
         p.vm.redo()
         assertEquals(ERROR_SOUND, p.lastSound)
     }
 
     @Test
-    fun t099_undoPastTwoHundredStepsChangesNothing() {
+    fun t103_undoPastTwoHundredStepsChangesNothing() {
         assertEquals(10, undone(draws = 210, undos = 201).totalDraws)
     }
 
     @Test
-    fun t100_swipeRightShowsTheCivUndoGoesBackTo() {
+    fun t104_swipeRightShowsTheCivUndoGoesBackTo() {
         val p = drawnPicker(2)
         assertEquals(p.round[0], p.vm.swipeCell(SwipeKind.Undo))
     }
 
     @Test
-    fun t101_swipeRightUndoes() {
+    fun t105_swipeRightUndoes() {
         val p = drawnPicker(2)
         val first = p.round[0]
         p.vm.swipe(SwipeKind.Undo)
@@ -79,13 +79,13 @@ class VmUndoTest {
     }
 
     @Test
-    fun t102_swipeRightShowsRandomBeforeTheFirstDraw() {
+    fun t106_swipeRightShowsRandomBeforeTheFirstDraw() {
         val p = drawnPicker(1)
         assertEquals(p.vm.randomCell, p.vm.swipeCell(SwipeKind.Undo))
     }
 
     @Test
-    fun t103_swipeRightShowsNothingWithNothingToUndo() {
+    fun t107_swipeRightShowsNothingWithNothingToUndo() {
         assertNull(TestPicker().vm.swipeCell(SwipeKind.Undo))
     }
 }

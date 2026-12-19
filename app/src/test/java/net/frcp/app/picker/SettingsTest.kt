@@ -10,7 +10,8 @@ import org.junit.runners.MethodSorters
 class SettingsTest {
     private val webDefaults = """{"v":1,"showName":true,"showIcon":true,"showCounter":true,"jingles":true,
         "legacyJingles":true,"uiSounds":true,"drawOnLoad":false,"newRoundOnVisit":false,"fresh":true,"freshN":1000,
-        "showRemaining":true,"autoReset":false,"autoToggle":false,"poolTiles":true,"tilesARow":5}"""
+        "showRemaining":true,"autoReset":false,"autoToggle":false,"poolTiles":true,"tilesARow":5,
+        "compactCivs":false}"""
 
     @Test
     fun t065_newSettingsSaveAsTheWebVersionsDefaults() {
@@ -23,6 +24,7 @@ class SettingsTest {
             showName = false, showIcon = false, showCounter = false, jingles = false, legacyJingles = false,
             uiSounds = false, drawOnLoad = true, newRoundOnVisit = true, fresh = false, freshN = 7,
             showRemaining = false, autoReset = true, autoToggle = true, poolTiles = false, tilesARow = 7,
+            compactCivs = true,
         )
         assertEquals(changed, Settings.parse(changed.toJson()))
     }

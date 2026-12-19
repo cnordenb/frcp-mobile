@@ -40,37 +40,37 @@ class UiContrastTest {
     private fun tooFaint(text: Color, back: Color) = "only %.2f to 1".format(contrast(text, back))
 
     @Test
-    fun t214_pageTextHasMinimumContrastOnTheParchment() {
+    fun t219_pageTextHasMinimumContrastOnTheParchment() {
         assertTrue(tooFaint(Ink.Text, parchment), contrast(Ink.Text, parchment) >= MINIMUM)
     }
 
     @Test
-    fun t215_swipeHintsHaveMinimumContrastOnTheParchment() {
+    fun t220_swipeHintsHaveMinimumContrastOnTheParchment() {
         assertTrue(tooFaint(Ink.Brown, parchment), contrast(Ink.Brown, parchment) >= MINIMUM)
     }
 
     @Test
-    fun t216_menuItemsHaveMinimumContrast() {
+    fun t221_menuItemsHaveMinimumContrast() {
         assertTrue(tooFaint(Ink.Cream, Ink.Menu), contrast(Ink.Cream, Ink.Menu) >= MINIMUM)
     }
 
     @Test
-    fun t217_pressedMenuItemHasMinimumContrast() {
+    fun t222_pressedMenuItemHasMinimumContrast() {
         assertTrue(tooFaint(Ink.Text, Ink.Gold), contrast(Ink.Text, Ink.Gold) >= MINIMUM)
     }
 
     @Test
-    fun t218_logLinesHaveMinimumContrast() {
+    fun t223_logLinesHaveMinimumContrast() {
         assertTrue(tooFaint(Ink.LogText, Ink.LogBack), contrast(Ink.LogText, Ink.LogBack) >= MINIMUM)
     }
 
     @Test
-    fun t219_textFieldTextHasMinimumContrast() {
+    fun t224_textFieldTextHasMinimumContrast() {
         assertTrue(tooFaint(Color.White, Ink.Field), contrast(Color.White, Ink.Field) >= MINIMUM)
     }
 
     @Test
-    fun t220_statusMessageHasMinimumContrast() {
+    fun t225_statusMessageHasMinimumContrast() {
         assertTrue(tooFaint(Color.White, Ink.Toast), contrast(Color.White, Ink.Toast) >= MINIMUM)
     }
 

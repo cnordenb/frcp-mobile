@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +48,13 @@ import kotlin.math.roundToInt
 fun Modifier.image(image: ImageBitmap) = drawBehind { drawPart(image, 0, 0, image.width, image.height) }
 
 fun Modifier.enabledLook(enabled: Boolean) = alpha(if (enabled) 1f else 0.55f)
+
+private val Unplaced = Modifier.layout { measurable, constraints ->
+    val p = measurable.measure(constraints)
+    layout(p.width, p.height) {}
+}
+
+fun Modifier.placed(shown: Boolean) = if (shown) this else then(Unplaced)
 
 fun pressShift(pressed: Boolean) = if (pressed) 1.dp else 0.dp
 
@@ -86,6 +94,7 @@ fun WoodButton(
     onClick: () -> Unit,
     modifier: Modifier,
     down: Boolean = false,
+    enabled: Boolean = true,
     content: @Composable BoxScope.(pressed: Boolean) -> Unit,
 ) {
     val images = LocalImages.current
@@ -95,7 +104,7 @@ fun WoodButton(
     Box(
         modifier
             .nineSlice(images.nineSlice(Assets.ui(woodImage(look)), 6), 6.dp)
-            .clickable(source, null, role = Role.Button, onClick = onClick)
+            .clickable(source, null, enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) { content(look) }
@@ -104,16 +113,25 @@ fun WoodButton(
 @Composable
 fun ShareButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val icon = LocalImages.current[Assets.ui("share_icon")]
-    WoodButton(description, onClick, modifier.size(37.dp)) { pressed ->
-        val shift = pressShift(pressed)
-        Box(
-            Modifier.size(28.dp).drawBehind {
-                translate(shift.toPx(), -shift.toPx()) {
-                    drawPart(icon, 0, 0, icon.width, icon.height)
-                }
-            },
-        )
+    WoodButton(description, onClick, modifier.size(37.dp)) { ButtonIcon(icon, it, DpSize(28.dp, 28.dp)) }
+}
+
+@Composable
+fun ArrowButton(side: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    val arrow = LocalImages.current[Assets.arrow(side)]
+    WoodButton(description, onClick, Modifier.size(34.dp).enabledLook(enabled), enabled = enabled) {
+        ButtonIcon(arrow, it, DpSize(8.dp, 20.dp))
     }
+}
+
+@Composable
+private fun ButtonIcon(icon: ImageBitmap, pressed: Boolean, size: DpSize) {
+    val shift = pressShift(pressed)
+    Box(
+        Modifier.size(size).drawBehind {
+            translate(shift.toPx(), -shift.toPx()) { drawPart(icon, 0, 0, icon.width, icon.height) }
+        },
+    )
 }
 
 @Composable

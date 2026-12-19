@@ -20,12 +20,12 @@ class VmDrawSoundTest {
         TestPicker(onlyCiv("Britons"), Settings(legacyJingles = legacy)).also { it.vm.draw() }
 
     @Test
-    fun t090_randomsJingleLoadsAhead() {
+    fun t094_randomsJingleLoadsAhead() {
         assertTrue(jingleOf(null) in TestPicker().sounds.loaded)
     }
 
     @Test
-    fun t091_nextDrawsJingleLoadsAhead() {
+    fun t095_nextDrawsJingleLoadsAhead() {
         val p = TestPicker()
         val notLoaded = mutableListOf<String>()
         repeat(10) {
@@ -37,18 +37,18 @@ class VmDrawSoundTest {
     }
 
     @Test
-    fun t092_withJinglesOffADrawSoundsTheButton() {
+    fun t096_withJinglesOffADrawSoundsTheButton() {
         assertEquals(uiSound(UiSound.Button), drawnPicker(1, Settings(jingles = false)).lastSound)
     }
 
     @Test
-    fun t093_withJinglesOffNoJingleLoads() {
+    fun t097_withJinglesOffNoJingleLoads() {
         val loaded = drawnPicker(1, Settings(jingles = false)).sounds.loaded
         assertEquals(emptyList<String>(), loaded.filter { it.startsWith("sounds/civ/") })
     }
 
     @Test
-    fun t094_civPlaysItsLegacyJingleWhileLegacyJinglesAreOn() {
+    fun t098_civPlaysItsLegacyJingleWhileLegacyJinglesAreOn() {
         assertEquals("sounds/civ/legacy/britons.webm", britonsDrawn(legacy = true).lastSound)
     }
 }

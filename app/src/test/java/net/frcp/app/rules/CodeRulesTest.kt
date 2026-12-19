@@ -22,7 +22,7 @@ class CodeRulesTest {
     private fun name(file: File) = file.relativeTo(root).invariantSeparatorsPath
 
     @Test
-    fun t221_codeHasNoComments() {
+    fun t226_codeHasNoComments() {
         val commented = codeFiles().flatMap { file ->
             masked(file).split("\n").withIndex()
                 .filter { (_, line) -> "//" in line || "/*" in line }
@@ -32,7 +32,7 @@ class CodeRulesTest {
     }
 
     @Test
-    fun t222_noFunctionIsLongerThanSixtyLines() {
+    fun t227_noFunctionIsLongerThanSixtyLines() {
         val long = codeFiles().flatMap { file ->
             FunctionSpans(masked(file)).all()
                 .filter { it.length > MAX_FUNCTION_LINES }

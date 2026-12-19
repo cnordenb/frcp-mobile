@@ -21,38 +21,38 @@ class VmResetTest {
     private fun logCleared() = drawnPicker(CIVS.size + 2).also { it.vm.clearLog() }
 
     @Test
-    fun t111_swipeDownShowsNothingBeforeADraw() {
+    fun t115_swipeDownShowsNothingBeforeADraw() {
         assertNull(TestPicker().vm.swipeCell(SwipeKind.Reset))
     }
 
     @Test
-    fun t112_resetBeforeADrawIsSilent() {
+    fun t116_resetBeforeADrawIsSilent() {
         assertEquals(emptyList<String>(), resetBeforeADraw().sounds.played)
     }
 
     @Test
-    fun t113_swipeDownShowsRandomAfterADraw() {
+    fun t117_swipeDownShowsRandomAfterADraw() {
         val p = drawnPicker(1)
         assertEquals(p.vm.randomCell, p.vm.swipeCell(SwipeKind.Reset))
     }
 
     @Test
-    fun t114_swipeDownLeavesNoDrawsThisRound() {
+    fun t118_swipeDownLeavesNoDrawsThisRound() {
         assertEquals(0, swipedDown().vm.view.drawn)
     }
 
     @Test
-    fun t115_swipeDownPlaysRandomsJingle() {
+    fun t119_swipeDownPlaysRandomsJingle() {
         assertEquals(jingleOf(null), swipedDown().lastSound)
     }
 
     @Test
-    fun t116_clearingTheLogKeepsOneRound() {
+    fun t120_clearingTheLogKeepsOneRound() {
         assertEquals(1, logCleared().vm.view.state.log.size)
     }
 
     @Test
-    fun t117_clearingTheLogClearsUndo() {
+    fun t121_clearingTheLogClearsUndo() {
         val p = logCleared()
         p.vm.undo()
         assertEquals(ERROR_SOUND, p.lastSound)

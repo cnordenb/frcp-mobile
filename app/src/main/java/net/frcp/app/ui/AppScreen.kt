@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -69,6 +68,7 @@ import net.frcp.app.ui.menu.MainMenu
 import net.frcp.app.ui.tabs.DrawTab
 import net.frcp.app.ui.tabs.LogTab
 import net.frcp.app.ui.tabs.PoolTab
+import net.frcp.app.ui.widgets.placed
 
 private class MenuPress {
     var closedMenu = false
@@ -158,16 +158,9 @@ private fun Tabs(vm: PickerViewModel, pageTop: Dp, modifier: Modifier, swipeAllo
 
 private fun made(shown: Boolean, built: Boolean) = shown || built
 
-private fun Modifier.placed(shown: Boolean) = if (shown) this else then(Unplaced)
-
 @Composable
 private fun TabSlot(shown: Boolean, built: Boolean, tab: @Composable () -> Unit) {
     if (made(shown, built)) Box(Modifier.fillMaxSize().placed(shown)) { tab() }
-}
-
-private val Unplaced = Modifier.layout { measurable, constraints ->
-    val p = measurable.measure(constraints)
-    layout(p.width, p.height) {}
 }
 
 @Composable

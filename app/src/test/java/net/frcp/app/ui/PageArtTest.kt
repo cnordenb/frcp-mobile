@@ -57,30 +57,30 @@ class PageArtTest {
     }
 
     @Test
-    fun t169_pageIsTheSizePageMeasuresItIn() {
+    fun t173_pageIsTheSizePageMeasuresItIn() {
         assertEquals(Page.ART_WIDTH.toInt() to Page.ART_HEIGHT.toInt(), pngSize(Assets.page("background")))
     }
 
     @Test
-    fun t170_stripsAreTheSizePageMeasuresThemIn() {
+    fun t174_stripsAreTheSizePageMeasuresThemIn() {
         val size = Page.ART_WIDTH.toInt() to Page.STRIP_HEIGHT.toInt()
         assertEquals(listOf(size, size, size), (0..2).map { pngSize(Page.strip(it)) })
     }
 
     @Test
-    fun t171_stripsReachFromTheirTopToThePagesBottom() {
+    fun t175_stripsReachFromTheirTopToThePagesBottom() {
         assertEquals(Page.ART_HEIGHT, Page.STRIP_TOP + Page.STRIP_HEIGHT, 0f)
     }
 
     @Test
-    fun t172_eachStripsTopRowsAreThePagesOwnSoItMeetsThePageWithoutASeam() {
+    fun t176_eachStripsTopRowsAreThePagesOwnSoItMeetsThePageWithoutASeam() {
         val seams = strips.withIndex().filter { (_, strip) -> seamDifference(strip) > 2 }
             .map { (t, strip) -> "strip $t differs from the page by up to ${seamDifference(strip)}" }
         assertEquals(emptyList<String>(), seams)
     }
 
     @Test
-    fun t173_eachTabsTouchBoxCoversItsDrawnTab() {
+    fun t177_eachTabsTouchBoxCoversItsDrawnTab() {
         val uncovered = strips.withIndex().flatMap { (t, strip) ->
             Page.TABS.filter { (l, r) ->
                 val columns = l.toInt()..r.toInt()
@@ -91,13 +91,13 @@ class PageArtTest {
     }
 
     @Test
-    fun t174_tabsTouchBoxesRunLeftToRightWithoutOverlap() {
+    fun t178_tabsTouchBoxesRunLeftToRightWithoutOverlap() {
         val overlaps = Page.TABS.zipWithNext().filter { (a, b) -> a.second >= b.first }.map { (a, b) -> "$a and $b" }
         assertEquals(emptyList<String>(), overlaps)
     }
 
     @Test
-    fun t175_gapsBetweenTheTabsAreSeeThrough() {
+    fun t179_gapsBetweenTheTabsAreSeeThrough() {
         val opaque = strips.withIndex().flatMap { (t, strip) ->
             Page.TABS.zipWithNext().map { (a, b) -> ((a.second + b.first) / 2).toInt() }
                 .filter { alpha(strip.getRGB(it, labelRow)) == 255 }
@@ -107,7 +107,7 @@ class PageArtTest {
     }
 
     @Test
-    fun t176_pageIsOpaqueAllAlongTheEdgesOfTheTabsContent() {
+    fun t180_pageIsOpaqueAllAlongTheEdgesOfTheTabsContent() {
         val left = Page.INNER_LEFT.toInt()
         val right = Page.INNER_RIGHT.toInt() - 1
         val top = Page.INNER_TOP.toInt()
@@ -123,7 +123,7 @@ class PageArtTest {
     }
 
     @Test
-    fun t177_cropTakesInAllOfTheArtThatShows() {
+    fun t181_cropTakesInAllOfTheArtThatShows() {
         val outside = strips.withIndex().mapNotNull { (t, strip) ->
             firstShowingOutsideTheCrop(strip)?.let { "with strip $t, $it shows outside the crop" }
         }
@@ -131,47 +131,47 @@ class PageArtTest {
     }
 
     @Test
-    fun t178_artShowsAtTheCropsLeftEdge() {
+    fun t182_artShowsAtTheCropsLeftEdge() {
         assertTrue((cropTop..cropBottom).any { opacity(strips[0], cropLeft, it) >= SHOWS })
     }
 
     @Test
-    fun t179_artShowsAtTheCropsRightEdge() {
+    fun t183_artShowsAtTheCropsRightEdge() {
         assertTrue((cropTop..cropBottom).any { opacity(strips[0], cropRight, it) >= SHOWS })
     }
 
     @Test
-    fun t180_artShowsAtTheCropsTopEdge() {
+    fun t184_artShowsAtTheCropsTopEdge() {
         assertTrue((cropLeft..cropRight).any { opacity(strips[0], it, cropTop) >= SHOWS })
     }
 
     @Test
-    fun t181_artShowsAtTheCropsBottomEdge() {
+    fun t185_artShowsAtTheCropsBottomEdge() {
         assertTrue((cropLeft..cropRight).any { opacity(strips[0], it, cropBottom) >= SHOWS })
     }
 
     @Test
-    fun t182_pageScalesItsLeftMarginToTheSizeItIsDrawnAt() {
+    fun t186_pageScalesItsLeftMarginToTheSizeItIsDrawnAt() {
         assertEquals((Page.INNER_LEFT - Page.CROP_LEFT) / 2, halfPage.left.value, 0.001f)
     }
 
     @Test
-    fun t183_pageScalesItsRightMarginToTheSizeItIsDrawnAt() {
+    fun t187_pageScalesItsRightMarginToTheSizeItIsDrawnAt() {
         assertEquals((Page.CROP_RIGHT - Page.INNER_RIGHT) / 2, halfPage.right.value, 0.001f)
     }
 
     @Test
-    fun t184_pageScalesItsTopMarginToTheSizeItIsDrawnAt() {
+    fun t188_pageScalesItsTopMarginToTheSizeItIsDrawnAt() {
         assertEquals((Page.INNER_TOP - Page.CROP_TOP) / 2, halfPage.top.value, 0.001f)
     }
 
     @Test
-    fun t185_pageScalesItsBottomMarginToTheSizeItIsDrawnAt() {
+    fun t189_pageScalesItsBottomMarginToTheSizeItIsDrawnAt() {
         assertEquals((Page.CROP_BOTTOM - Page.PAGE_BOTTOM) / 2, halfPage.bottom.value, 0.001f)
     }
 
     @Test
-    fun t186_pageScalesTheTabsTopToTheSizeItIsDrawnAt() {
+    fun t190_pageScalesTheTabsTopToTheSizeItIsDrawnAt() {
         assertEquals((Page.TAB_TOP - Page.CROP_TOP) / 2, halfPage.tabTop.value, 0.001f)
     }
 

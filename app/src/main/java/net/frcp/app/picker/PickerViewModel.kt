@@ -133,7 +133,12 @@ class PickerViewModel(
         dialog = d
     }
 
-    fun openOptions() = showDialog(Dialog.Options)
+    fun openOptions(page: OptionsPage = OptionsPage.General) = showDialog(Dialog.Options(page))
+
+    fun turnOptionsPage(step: Int) {
+        (dialog as? Dialog.Options)?.page?.turned(step)?.let(::openOptions)
+    }
+
     fun openAbout() = showDialog(Dialog.About)
     fun openLinkDialog() = showDialog(Dialog.OpenLink)
 

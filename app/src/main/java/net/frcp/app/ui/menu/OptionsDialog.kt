@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -23,47 +25,82 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import net.frcp.app.picker.OptionsPage
 import net.frcp.app.picker.PickerViewModel
 import net.frcp.app.picker.Settings
 import net.frcp.app.ui.Ink
 import net.frcp.app.ui.Label
 import net.frcp.app.ui.bit
+import net.frcp.app.ui.widgets.ArrowButton
 import net.frcp.app.ui.widgets.CheckRow
 import net.frcp.app.ui.widgets.ParchmentSlider
 import net.frcp.app.ui.widgets.RadioRow
+import net.frcp.app.ui.widgets.placed
 
 private val POOL_VIEWS = listOf("List", "Tiles")
 
 private val JINGLE_TYPES = listOf("Definitive Edition", "Legacy")
 
+private val CIV_PLACES = listOf("Keep places", "Compact")
+
 @Composable
-fun OptionsDialog(vm: PickerViewModel) {
+fun OptionsDialog(vm: PickerViewModel, page: OptionsPage) {
+    ParchmentDialog("Options: ${page.name}", vm::closeDialog, { OptionsButtons(vm, page) }) {
+        Box { OptionsPage.entries.forEach { OptionsPageSlot(vm, it, it == page) } }
+    }
+}
+
+@Composable
+private fun RowScope.OptionsButtons(vm: PickerViewModel, page: OptionsPage) {
+    Row(Modifier.padding(start = 17.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ArrowButton("left", "Previous page", page.turned(-1) != null) { vm.turnOptionsPage(-1) }
+        ArrowButton("right", "Next page", page.turned(1) != null) { vm.turnOptionsPage(1) }
+    }
+    Spacer(Modifier.weight(1f))
+    DialogButton("OK", vm::closeDialog)
+}
+
+@Composable
+private fun OptionsPageSlot(vm: PickerViewModel, page: OptionsPage, shown: Boolean) {
+    Column(Modifier.placed(shown), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (page == OptionsPage.General) GeneralPage(vm) else InterfacePage(vm)
+    }
+}
+
+@Composable
+private fun InterfacePage(vm: PickerViewModel) {
     val s = vm.settings
-    ParchmentDialog("Options", vm::closeDialog, { DialogButton("OK", vm::closeDialog) }) {
-        Fieldset("Display") {
-            Option(vm, "Show civ name", s.showName) { copy(showName = !showName) }
-            Option(vm, "Show civ icon", s.showIcon) { copy(showIcon = !showIcon) }
-            Option(vm, "Show round counter", s.showCounter) { copy(showCounter = !showCounter) }
-            RadioOption("Pool tab view", POOL_VIEWS, s.poolTiles.bit()) {
-                vm.toggleSetting { copy(poolTiles = it == 1) }
-            }
-            Label("Civ tiles per row: ${s.tilesARow}", size = 14.sp)
-            ParchmentSlider(s.tilesARow, Settings.TILES_FEWEST, Settings.TILES_MOST, s.poolTiles, vm::setTilesARow, {})
+    Fieldset("Display") {
+        Option(vm, "Show civ name", s.showName) { copy(showName = !showName) }
+        Option(vm, "Show civ icon", s.showIcon) { copy(showIcon = !showIcon) }
+        Option(vm, "Show round counter", s.showCounter) { copy(showCounter = !showCounter) }
+        RadioOption("Pool tab view", POOL_VIEWS, s.poolTiles.bit()) {
+            vm.toggleSetting { copy(poolTiles = it == 1) }
         }
-        Fieldset("Sound") {
-            OptionRow("Enable civ jingles", s.jingles) { vm.setJingles(!s.jingles) }
-            RadioOption("Jingle type", JINGLE_TYPES, s.legacyJingles.bit(), s.jingles) {
-                vm.setLegacyJingles(it == 1)
-            }
-            OptionRow("Enable UI sounds", s.uiSounds) { vm.setUiSounds(!s.uiSounds) }
-        }
-        Fieldset("Continuous freshness") { FreshnessOptions(vm) }
-        Fieldset("When the app opens") {
-            Option(vm, "Draw a civ", s.drawOnLoad) { copy(drawOnLoad = !drawOnLoad) }
-            Option(vm, "Start a new round", s.newRoundOnVisit) { copy(newRoundOnVisit = !newRoundOnVisit) }
-            Label("Civ pool and draw log are always kept.", color = Ink.Brown)
+        Label("Civ tiles per row: ${s.tilesARow}", size = 14.sp)
+        ParchmentSlider(s.tilesARow, Settings.TILES_FEWEST, Settings.TILES_MOST, s.poolTiles, vm::setTilesARow, {})
+        RadioOption("Civs of older editions", CIV_PLACES, s.compactCivs.bit()) {
+            vm.toggleSetting { copy(compactCivs = it == 1) }
         }
     }
+    Fieldset("When the app opens") {
+        Option(vm, "Draw a civ", s.drawOnLoad) { copy(drawOnLoad = !drawOnLoad) }
+        Option(vm, "Start a new round", s.newRoundOnVisit) { copy(newRoundOnVisit = !newRoundOnVisit) }
+        Label("Civ pool and draw log are always kept.", color = Ink.Brown)
+    }
+}
+
+@Composable
+private fun GeneralPage(vm: PickerViewModel) {
+    val s = vm.settings
+    Fieldset("Sound") {
+        OptionRow("Enable civ jingles", s.jingles) { vm.setJingles(!s.jingles) }
+        RadioOption("Jingle type", JINGLE_TYPES, s.legacyJingles.bit(), s.jingles) {
+            vm.setLegacyJingles(it == 1)
+        }
+        OptionRow("Enable UI sounds", s.uiSounds) { vm.setUiSounds(!s.uiSounds) }
+    }
+    Fieldset("Continuous freshness") { FreshnessOptions(vm) }
 }
 
 @Composable

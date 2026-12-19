@@ -23,14 +23,14 @@ class VmOutLinkTest {
     private fun linkFailed() = TestPicker().also { it.vm.linkFailed() }
 
     @Test
-    fun t144_editionsBannerOpensItsStorePage() {
+    fun t148_editionsBannerOpensItsStorePage() {
         val p = TestPicker()
         p.vm.openEditionPage()
         assertEquals(Effect.OpenUrl(logic.editionInfo.getValue("DE").url!!), p.effect())
     }
 
     @Test
-    fun t145_editionWithoutAStorePageSaysWhy() {
+    fun t149_editionWithoutAStorePageSaysWhy() {
         val p = TestPicker()
         p.vm.setEdition("AOK")
         p.vm.openEditionPage()
@@ -39,14 +39,14 @@ class VmOutLinkTest {
     }
 
     @Test
-    fun t146_techTreeOpensAtItsStartBeforeADraw() {
+    fun t150_techTreeOpensAtItsStartBeforeADraw() {
         val p = TestPicker()
         p.vm.openTechTree()
         assertEquals(Effect.OpenUrl("https://aoe2techtree.net/"), p.effect())
     }
 
     @Test
-    fun t147_techTreeOpensAtTheCurrentCiv() {
+    fun t151_techTreeOpensAtTheCurrentCiv() {
         val p = TestPicker()
         p.vm.draw()
         p.vm.openTechTree()
@@ -54,22 +54,22 @@ class VmOutLinkTest {
     }
 
     @Test
-    fun t148_openingAnOutsideLinkClosesTheMenu() {
+    fun t152_openingAnOutsideLinkClosesTheMenu() {
         assertFalse(outsideLinkOpened().vm.menuOpen)
     }
 
     @Test
-    fun t149_outsideLinkIsHandedToTheScreen() {
+    fun t153_outsideLinkIsHandedToTheScreen() {
         assertEquals(Effect.OpenUrl(PickerViewModel.GITHUB), outsideLinkOpened().effect())
     }
 
     @Test
-    fun t150_linkNoAppCanOpenSaysSo() {
+    fun t154_linkNoAppCanOpenSaysSo() {
         assertEquals("No app here can open that", linkFailed().vm.toast?.text)
     }
 
     @Test
-    fun t151_linkNoAppCanOpenSoundsTheError() {
+    fun t155_linkNoAppCanOpenSoundsTheError() {
         assertEquals(ERROR_SOUND, linkFailed().lastSound)
     }
 }

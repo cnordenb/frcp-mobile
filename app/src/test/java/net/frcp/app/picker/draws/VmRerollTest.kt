@@ -37,7 +37,7 @@ class VmRerollTest {
     private fun oneCivRerolled() = oneCivDrawn().also { it.vm.reroll() }
 
     @Test
-    fun t104_swipeUpShowsTheCivItSwapsIn() {
+    fun t108_swipeUpShowsTheCivItSwapsIn() {
         val p = drawnPicker(3)
         val shown = p.vm.swipeCell(SwipeKind.Reroll)
         p.vm.swipe(SwipeKind.Reroll)
@@ -45,37 +45,37 @@ class VmRerollTest {
     }
 
     @Test
-    fun t105_rerollCountsNoOtherDraw() {
+    fun t109_rerollCountsNoOtherDraw() {
         val r = rerolled()
         assertEquals(r.before.last().k, r.after.last().k)
     }
 
     @Test
-    fun t106_rerolledCivCanStillComeUpThisRound() {
+    fun t110_rerolledCivCanStillComeUpThisRound() {
         val r = rerolled()
         assertTrue(r.before.last().id in r.p.vm.view.remaining)
     }
 
     @Test
-    fun t107_rerollPlaysTheNewCivsJingle() {
+    fun t111_rerollPlaysTheNewCivsJingle() {
         val p = rerolled().p
         assertEquals(jingleOf(p.current), p.lastSound)
     }
 
     @Test
-    fun t108_redoAfterARerollSoundsTheError() {
+    fun t112_redoAfterARerollSoundsTheError() {
         val p = rerolledAfterUndo()
         p.vm.redo()
         assertEquals(ERROR_SOUND, p.lastSound)
     }
 
     @Test
-    fun t109_swipeUpShowsNothingBeforeADraw() {
+    fun t113_swipeUpShowsNothingBeforeADraw() {
         assertNull(TestPicker().vm.swipeCell(SwipeKind.Reroll))
     }
 
     @Test
-    fun t110_rerollWithNoOtherCivSoundsTheError() {
+    fun t114_rerollWithNoOtherCivSoundsTheError() {
         assertEquals(ERROR_SOUND, oneCivRerolled().lastSound)
     }
 }

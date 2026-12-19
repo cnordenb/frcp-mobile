@@ -116,4 +116,32 @@ class VmSettingsActionsTest {
         owned(p).clear()
         assertTrue(p.sounds.released)
     }
+
+    @Test
+    fun t084_optionsHaveTheGeneralAndInterfacePages() {
+        assertEquals(listOf("General", "Interface"), OptionsPage.entries.map { it.name })
+    }
+
+    @Test
+    fun t085_optionsOpenOnTheGeneralPage() {
+        val p = TestPicker()
+        p.vm.openOptions()
+        assertEquals(Dialog.Options(OptionsPage.General), p.vm.dialog)
+    }
+
+    @Test
+    fun t086_nextPageOfTheOptionsAfterGeneralIsInterface() {
+        val p = TestPicker()
+        p.vm.openOptions()
+        p.vm.turnOptionsPage(1)
+        assertEquals(Dialog.Options(OptionsPage.Interface), p.vm.dialog)
+    }
+
+    @Test
+    fun t087_previousPageOfTheOptionsBeforeInterfaceIsGeneral() {
+        val p = TestPicker()
+        p.vm.openOptions(OptionsPage.Interface)
+        p.vm.turnOptionsPage(-1)
+        assertEquals(Dialog.Options(OptionsPage.General), p.vm.dialog)
+    }
 }

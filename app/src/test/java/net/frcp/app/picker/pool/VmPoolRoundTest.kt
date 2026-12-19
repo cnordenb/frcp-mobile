@@ -36,17 +36,17 @@ class VmPoolRoundTest {
     private fun olderCivs(ed: String) = civsOf(logic.editionInfo.getValue(ed).olderDlcs)
 
     @Test
-    fun t158_changingThePoolClearsUndoAndRedo() {
+    fun t162_changingThePoolClearsUndoAndRedo() {
         assertEquals(listOf(ERROR_SOUND, ERROR_SOUND), poolChangedAfterUndo().sounds.played.takeLast(2))
     }
 
     @Test
-    fun t159_changingThePoolKeepsTheRoundsDraws() {
+    fun t163_changingThePoolKeepsTheRoundsDraws() {
         assertEquals(1, poolChangedAfterUndo().round.size)
     }
 
     @Test
-    fun t160_changeThatLeavesThePoolAsItWasKeepsUndo() {
+    fun t164_changeThatLeavesThePoolAsItWasKeepsUndo() {
         val p = TestPicker()
         p.vm.draw()
         p.vm.enableAll()
@@ -55,30 +55,30 @@ class VmPoolRoundTest {
     }
 
     @Test
-    fun t161_withAutoResetAChangeOfThePoolStartsANewRound() {
+    fun t165_withAutoResetAChangeOfThePoolStartsANewRound() {
         val p = wuToggledOff(Settings(autoReset = true))
         assertEquals(listOf(twoDraws, emptyList()), namedLog(p.vm.view.state))
     }
 
     @Test
-    fun t162_turningAutoToggleOnTurnsOnTheEditionsOlderCivs() {
+    fun t166_turningAutoToggleOnTurnsOnTheEditionsOlderCivs() {
         assertEquals(olderCivs("DE"), autoToggled(1).vm.view.pool)
     }
 
     @Test
-    fun t163_turningAutoToggleOffTurnsTheOlderCivsOff() {
+    fun t167_turningAutoToggleOffTurnsTheOlderCivsOff() {
         assertEquals(emptyList<Int>(), autoToggled(2).vm.view.pool)
     }
 
     @Test
-    fun t164_withAutoToggleSwitchingEditionTurnsOnItsOlderCivs() {
+    fun t168_withAutoToggleSwitchingEditionTurnsOnItsOlderCivs() {
         val p = TestPicker(makeState(off = CIVS.map { it.name }), Settings(autoToggle = true))
         p.vm.setEdition("HD")
         assertEquals(olderCivs("HD"), p.vm.view.pool)
     }
 
     @Test
-    fun t165_autoResetIsSaved() {
+    fun t169_autoResetIsSaved() {
         val p = TestPicker()
         p.vm.toggleAutoReset()
         assertTrue(p.savedSettings.autoReset)

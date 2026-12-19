@@ -224,8 +224,9 @@ to keep each under 400 lines.
 - **The civ pool.** Every change goes through `changePool`, which clears undo and, with auto-reset on, starts a new
   round. Auto-toggle switches an edition's older civs on with the edition, as the desktop app does.
 - **Settings** (`Settings.kt`) have the web version's names and defaults and are saved in its JSON format. The web
-  version's tooltip and hotkey settings have no use on a phone and are left out. Two are the app's own: `poolTiles`
-  (tile view or list view) and `tilesARow` (the civ tiles to a row, 3 to 8). `FRESH_MOST`, 1000, is the freshness
+  version's tooltip and hotkey settings have no use on a phone and are left out. Three are the app's own: `poolTiles`
+  (tile view or list view), `tilesARow` (the civ tiles to a row, 3 to 8) and `compactCivs` (whether an older
+  edition's civs compact). `FRESH_MOST`, 1000, is the freshness
   slider's right end: "the most", which follows the civ pool's size.
 - **Share links and presets.** A share link loads at once over a picker with nothing in it, and otherwise after a
   preview of what it replaces. What the system must do, such as opening a link, the share sheet or a file picker, is
@@ -264,7 +265,7 @@ hamburger menu at the top right in place of a menu bar.
   navigation bar of buttons takes taps, so there the page stops above it. `MainActivity` sets the status bar's icons,
   `AppScreen` the navigation bar's.
 - **All three tabs stay built**, as the web page's do, so switching only shows another; the two not shown are laid
-  out but not placed (`Unplaced`), so they neither draw nor take touches. They are first built two frames after the
+  out but not placed (`placed` in `Controls.kt`), so they neither draw nor take touches. They are first built two frames after the
   app opens, so that they do not hold up its first frame.
 - **A press outside the open menu** closes it and still reaches what it lands on; `MenuPress` keeps that press from
   also counting as a swipe.
@@ -318,7 +319,8 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
 - A civ tile that is off is grey, with the cross over its icon. A civ tile keeps its name at every size, though at
   8 to a row it is too small to read; the icon tells the civ.
 - Every civ keeps its place in the alphabetical order of all civs, so civs newer than the chosen edition leave empty
-  cells and no civ moves when the edition changes (`civGrid`).
+  cells and no civ moves when the edition changes (`civGrid`). With `compactCivs` on in the options, `civGrid`
+  leaves the empty cells out, so an older edition's civs compact.
 - `HIDDEN_DLC_TOGGLES` names the DLC toggles left out to make room for the civ tiles: west, dukes, india and khans.
   Their civs still toggle one by one. To make more room, add a DLC's key from `data.json` there.
 - The DLC toggles' section is as tall in every edition as three rows of them (`DLC_SECTION`), with an edition's
@@ -334,9 +336,14 @@ The Draw tab has no buttons. `SwipeGesture.kt` turns a finger's stroke into a sw
   or a tap beside the panel, closes a dialog as its Cancel or OK does.
 - The preview dialog shows what a share link holds before it replaces the civ pool and round. It lists the civs left
   out only when there are 12 or fewer.
-- The options (`OptionsDialog.kt`) are display, sound, continuous freshness and what happens when the app opens.
-  Under display, two radio buttons (`RadioRow`) choose list view or tile view, and a slider sets the civ tiles to a
-  row, as a pinch does, for whoever cannot pinch. Under sound, two radio buttons choose the jingle type; they are
+- The options (`OptionsDialog.kt`) are on two options pages (`OptionsPage`): General has sound and continuous
+  freshness, Interface has display and what happens when the app opens. The page shown is part of the dialog,
+  `Dialog.Options(page)`; the two arrow buttons (`ArrowButton`) left of OK call `turnOptionsPage`, and the one with
+  no page to go to is greyed out. Both pages are laid out and only the one shown is placed, so the dialog keeps
+  one height and its buttons stay put. A new setting goes on the page it belongs to; check on a phone that the page
+  still fits without scrolling.
+- Under display, two radio buttons (`RadioRow`) choose list view or tile view, and a slider sets the civ tiles to a
+  row, as a pinch does, for whoever cannot pinch; two more choose whether civs keep their places. Under sound, two radio buttons choose the jingle type; they are
   greyed out while jingles are off. Each pair of radio buttons sits on a line under its label (`RadioOption`).
   Jingles, UI sounds and the jingle type have actions of their own in the view model, because they also play a sound.
 

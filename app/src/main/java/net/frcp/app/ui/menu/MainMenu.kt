@@ -92,7 +92,7 @@ private fun MenuList(vm: PickerViewModel) {
         MenuItem("Save Preset ...", onClick = item(vm::savePreset))
         MenuItem("Load Preset ...", onClick = item(vm::loadPreset))
         MenuItem("Tech Tree ...", external = true, onClick = item(vm::openTechTree))
-        MenuItem("Options ...", onClick = item(vm::openOptions))
+        MenuItem("Options ...", onClick = item { vm.openOptions() })
         MenuItem("GitHub ...", external = true) { vm.openExternal(PickerViewModel.GITHUB) }
         MenuItem("Donate ...", external = true) { vm.openExternal(PickerViewModel.DONATE) }
         MenuItem("About ...", onClick = item(vm::openAbout))

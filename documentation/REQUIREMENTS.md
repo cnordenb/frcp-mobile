@@ -45,3 +45,13 @@
 43. The user will be able to change the number of civ tiles to a row without a pinch.
 44. A new installation will show the Pool tab in tile view with 5 civ tiles to a row.
 45. A civ tile will show its civ's name at every number of civ tiles to a row.
+46. The options will be on two pages, General and Interface.
+47. The General page will hold the settings of continuous freshness and of sound.
+48. The Interface page will hold every other setting.
+49. Each page of the options will fit on the screen without scrolling.
+50. The options will open on the General page.
+51. The options will have a button to the next page and a button to the previous page.
+52. The user will be able to choose whether the civs of the Pool tab keep their places or compact when an older
+    edition is chosen.
+53. The choice between keeping places and compacting will be made by radio buttons on the Interface page.
+54. A new installation will keep the civs of the Pool tab in their places.

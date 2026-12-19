@@ -28,19 +28,19 @@ class VmPresetTest {
         TestPicker(makeState()).also { it.vm.loadPresetText("notes.txt", text) }
 
     @Test
-    fun t137_presetLoadsItsDrawsInPlaceOfTheSessions() {
+    fun t141_presetLoadsItsDrawsInPlaceOfTheSessions() {
         assertEquals(listOf(idOf("Celts"), idOf("Mongols")), presetLoaded().round)
     }
 
     @Test
-    fun t138_loadingAPresetClearsUndo() {
+    fun t142_loadingAPresetClearsUndo() {
         val p = presetLoaded()
         p.vm.undo()
         assertEquals(ERROR_SOUND, p.lastSound)
     }
 
     @Test
-    fun t139_sameMessageAgainIsANewMessage() {
+    fun t143_sameMessageAgainIsANewMessage() {
         val p = presetLoaded()
         val first = p.vm.toast
         load(p)
@@ -48,19 +48,19 @@ class VmPresetTest {
     }
 
     @Test
-    fun t140_fileThatIsNotAPresetSaysSoByName() {
+    fun t144_fileThatIsNotAPresetSaysSoByName() {
         val text = "notes.txt isn't a Fresh Random Civ Picker preset, so nothing has changed."
         val message = Dialog.Message("Preset not recognised", text)
         assertEquals(notPresets.map { message }, notPresets.map { notPresetLoaded(it).vm.dialog })
     }
 
     @Test
-    fun t141_fileThatIsNotAPresetSoundsTheError() {
+    fun t145_fileThatIsNotAPresetSoundsTheError() {
         assertEquals(notPresets.map { ERROR_SOUND }, notPresets.map { notPresetLoaded(it).lastSound })
     }
 
     @Test
-    fun t142_savingAPresetAsksForAFileNamedWithTheVersionAndTheTime() {
+    fun t146_savingAPresetAsksForAFileNamedWithTheVersionAndTheTime() {
         val p = TestPicker()
         p.vm.savePreset()
         val name = (p.effect() as Effect.SavePreset).fileName
@@ -70,7 +70,7 @@ class VmPresetTest {
     }
 
     @Test
-    fun t143_loadingAPresetAsksTheScreenForAFile() {
+    fun t147_loadingAPresetAsksTheScreenForAFile() {
         val p = TestPicker()
         p.vm.loadPreset()
         assertEquals(Effect.LoadPreset, p.effect())

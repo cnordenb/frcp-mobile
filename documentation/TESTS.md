@@ -118,151 +118,156 @@ Functional completeness & correctness tests:
 - [Test 81](#test-81): switching legacy jingles sounds the view for aciv without alegacy one
 - [Test 82](#test-82): every ui sound loads ahead
 - [Test 83](#test-83): sounds are let go with the view model
-- [Test 84](#test-84): draw after awhole pool starts asecond round in every edition
-- [Test 85](#test-85): swipe left shows the civ it then draws
-- [Test 86](#test-86): draw from an empty pool says the pool is empty
-- [Test 87](#test-87): draw from an empty pool sounds the error
-- [Test 88](#test-88): empty pool message goes when the pool changes
-- [Test 89](#test-89): draw without arandom source says why
-- [Test 90](#test-90): randoms jingle loads ahead
-- [Test 91](#test-91): next draws jingle loads ahead
-- [Test 92](#test-92): with jingles off adraw sounds the button
-- [Test 93](#test-93): with jingles off no jingle loads
-- [Test 94](#test-94): civ plays its legacy jingle while legacy jingles are on
-- [Test 95](#test-95): undo takes back areset
-- [Test 96](#test-96): undo plays the jingle of the civ it goes back to
-- [Test 97](#test-97): redone steps are saved
-- [Test 98](#test-98): redo after anew draw sounds the error
-- [Test 99](#test-99): undo past two hundred steps changes nothing
-- [Test 100](#test-100): swipe right shows the civ undo goes back to
-- [Test 101](#test-101): swipe right undoes
-- [Test 102](#test-102): swipe right shows random before the first draw
-- [Test 103](#test-103): swipe right shows nothing with nothing to undo
-- [Test 104](#test-104): swipe up shows the civ it swaps in
-- [Test 105](#test-105): reroll counts no other draw
-- [Test 106](#test-106): rerolled civ can still come up this round
-- [Test 107](#test-107): reroll plays the new civs jingle
-- [Test 108](#test-108): redo after areroll sounds the error
-- [Test 109](#test-109): swipe up shows nothing before adraw
-- [Test 110](#test-110): reroll with no other civ sounds the error
-- [Test 111](#test-111): swipe down shows nothing before adraw
-- [Test 112](#test-112): reset before adraw is silent
-- [Test 113](#test-113): swipe down shows random after adraw
-- [Test 114](#test-114): swipe down leaves no draws this round
-- [Test 115](#test-115): swipe down plays randoms jingle
-- [Test 116](#test-116): clearing the log keeps one round
-- [Test 117](#test-117): clearing the log clears undo
-- [Test 118](#test-118): opening alink says it loaded
-- [Test 119](#test-119): previewed link changes nothing before it is confirmed
-- [Test 120](#test-120): confirming the preview closes it
-- [Test 121](#test-121): confirming the preview loads the link after the past rounds
-- [Test 122](#test-122): confirming the preview says the link loaded
-- [Test 123](#test-123): link that is not one says so
-- [Test 124](#test-124): link that is not one sounds the error
-- [Test 125](#test-125): address without alink opens no dialog
-- [Test 126](#test-126): opening the app twice starts one new round
-- [Test 127](#test-127): opening the app twice draws once on load
-- [Test 128](#test-128): draw on load is silent
-- [Test 129](#test-129): share link opens at the same edition in another picker
-- [Test 130](#test-130): share link opens at the same pool in another picker
-- [Test 131](#test-131): open link dialog turns down text that is not alink
-- [Test 132](#test-132): text that is not alink sounds the error
-- [Test 133](#test-133): text that is not alink leaves the dialog open
-- [Test 134](#test-134): open link dialog takes alink without its address
-- [Test 135](#test-135): link taken by the dialog closes it
-- [Test 136](#test-136): link taken by the dialog loads
-- [Test 137](#test-137): preset loads its draws in place of the sessions
-- [Test 138](#test-138): loading apreset clears undo
-- [Test 139](#test-139): same message again is anew message
-- [Test 140](#test-140): file that is not apreset says so by name
-- [Test 141](#test-141): file that is not apreset sounds the error
-- [Test 142](#test-142): saving apreset asks for afile named with the version and the time
-- [Test 143](#test-143): loading apreset asks the screen for afile
-- [Test 144](#test-144): editions banner opens its store page
-- [Test 145](#test-145): edition without astore page says why
-- [Test 146](#test-146): tech tree opens at its start before adraw
-- [Test 147](#test-147): tech tree opens at the current civ
-- [Test 148](#test-148): opening an outside link closes the menu
-- [Test 149](#test-149): outside link is handed to the screen
-- [Test 150](#test-150): link no app can open says so
-- [Test 151](#test-151): link no app can open sounds the error
-- [Test 152](#test-152): toggling aciv sounds the click
-- [Test 153](#test-153): disable all turns every civ off
-- [Test 154](#test-154): enable all turns on the editions civs
-- [Test 155](#test-155): every dlc toggle has civs in its edition
-- [Test 156](#test-156): dlc toggle turns only its own civs off
-- [Test 157](#test-157): dlc toggle turns its civs on once they are all off
-- [Test 158](#test-158): changing the pool clears undo and redo
-- [Test 159](#test-159): changing the pool keeps the rounds draws
-- [Test 160](#test-160): change that leaves the pool as it was keeps undo
-- [Test 161](#test-161): with auto reset achange of the pool starts anew round
-- [Test 162](#test-162): turning auto toggle on turns on the editions older civs
-- [Test 163](#test-163): turning auto toggle off turns the older civs off
-- [Test 164](#test-164): with auto toggle switching edition turns on its older civs
-- [Test 165](#test-165): auto reset is saved
-- [Test 166](#test-166): round fits awhole number of tiles along an edge
-- [Test 167](#test-167): round keeps at least one tile on ashort edge
-- [Test 168](#test-168): repeat keeps the tiles at their own size
-- [Test 169](#test-169): page is the size page measures it in
-- [Test 170](#test-170): strips are the size page measures them in
-- [Test 171](#test-171): strips reach from their top to the pages bottom
-- [Test 172](#test-172): each strips top rows are the pages own so it meets the page without aseam
-- [Test 173](#test-173): each tabs touch box covers its drawn tab
-- [Test 174](#test-174): tabs touch boxes run left to right without overlap
-- [Test 175](#test-175): gaps between the tabs are see through
-- [Test 176](#test-176): page is opaque all along the edges of the tabs content
-- [Test 177](#test-177): crop takes in all of the art that shows
-- [Test 178](#test-178): art shows at the crops left edge
-- [Test 179](#test-179): art shows at the crops right edge
-- [Test 180](#test-180): art shows at the crops top edge
-- [Test 181](#test-181): art shows at the crops bottom edge
-- [Test 182](#test-182): page scales its left margin to the size it is drawn at
-- [Test 183](#test-183): page scales its right margin to the size it is drawn at
-- [Test 184](#test-184): page scales its top margin to the size it is drawn at
-- [Test 185](#test-185): page scales its bottom margin to the size it is drawn at
-- [Test 186](#test-186): page scales the tabs top to the size it is drawn at
-- [Test 187](#test-187): slider with asingle value keeps its knob at the start
-- [Test 188](#test-188): finger on the knob reads its value for every value and width
-- [Test 189](#test-189): finger right of the slider reads the maximum
-- [Test 190](#test-190): swipe left draws
-- [Test 191](#test-191): swipe right undoes
-- [Test 192](#test-192): swipe up rerolls
-- [Test 193](#test-193): swipe down resets
-- [Test 194](#test-194): axis is unsettled while the finger is within the slop
-- [Test 195](#test-195): axis settles sideways when the finger went further sideways
-- [Test 196](#test-196): axis settles up and down when the finger went further that way
-- [Test 197](#test-197): diagonal swipe settles up and down
-- [Test 198](#test-198): draw swipe takes the current civ towards the edge fading it out
-- [Test 199](#test-199): other swipes fade the current civ in place
-- [Test 200](#test-200): at the end of its travel the new civ is in place
-- [Test 201](#test-201): lifted swipe glides on from the fingers speed
-- [Test 202](#test-202): stopped finger glides for350 milliseconds
-- [Test 203](#test-203): fast finger glides for at least80 milliseconds
-- [Test 204](#test-204): grid has as many civs to a row as asked
-- [Test 205](#test-205): every civ keeps its place in every edition and newer civs leave theirs empty
-- [Test 206](#test-206): hidden dlc toggles are toggles the data has
-- [Test 207](#test-207): each editions shown dlc toggles fit in three rows of two
-- [Test 208](#test-208): pinch keeps the civ tiles to arow within three and eight
-- [Test 209](#test-209): knob sits halfway when the log is scrolled halfway
-- [Test 210](#test-210): knob reaches the bottom once the log cannot scroll further
-- [Test 211](#test-211): knob stays at the top of alog that does not scroll
-- [Test 212](#test-212): dragging the knob down from the top scrolls in proportion
-- [Test 213](#test-213): press on the track pages by at least aline
+- [Test 84](#test-84): options have the general and interface pages
+- [Test 85](#test-85): options open on the general page
+- [Test 86](#test-86): next page of the options after general is interface
+- [Test 87](#test-87): previous page of the options before interface is general
+- [Test 88](#test-88): draw after awhole pool starts asecond round in every edition
+- [Test 89](#test-89): swipe left shows the civ it then draws
+- [Test 90](#test-90): draw from an empty pool says the pool is empty
+- [Test 91](#test-91): draw from an empty pool sounds the error
+- [Test 92](#test-92): empty pool message goes when the pool changes
+- [Test 93](#test-93): draw without arandom source says why
+- [Test 94](#test-94): randoms jingle loads ahead
+- [Test 95](#test-95): next draws jingle loads ahead
+- [Test 96](#test-96): with jingles off adraw sounds the button
+- [Test 97](#test-97): with jingles off no jingle loads
+- [Test 98](#test-98): civ plays its legacy jingle while legacy jingles are on
+- [Test 99](#test-99): undo takes back areset
+- [Test 100](#test-100): undo plays the jingle of the civ it goes back to
+- [Test 101](#test-101): redone steps are saved
+- [Test 102](#test-102): redo after anew draw sounds the error
+- [Test 103](#test-103): undo past two hundred steps changes nothing
+- [Test 104](#test-104): swipe right shows the civ undo goes back to
+- [Test 105](#test-105): swipe right undoes
+- [Test 106](#test-106): swipe right shows random before the first draw
+- [Test 107](#test-107): swipe right shows nothing with nothing to undo
+- [Test 108](#test-108): swipe up shows the civ it swaps in
+- [Test 109](#test-109): reroll counts no other draw
+- [Test 110](#test-110): rerolled civ can still come up this round
+- [Test 111](#test-111): reroll plays the new civs jingle
+- [Test 112](#test-112): redo after areroll sounds the error
+- [Test 113](#test-113): swipe up shows nothing before adraw
+- [Test 114](#test-114): reroll with no other civ sounds the error
+- [Test 115](#test-115): swipe down shows nothing before adraw
+- [Test 116](#test-116): reset before adraw is silent
+- [Test 117](#test-117): swipe down shows random after adraw
+- [Test 118](#test-118): swipe down leaves no draws this round
+- [Test 119](#test-119): swipe down plays randoms jingle
+- [Test 120](#test-120): clearing the log keeps one round
+- [Test 121](#test-121): clearing the log clears undo
+- [Test 122](#test-122): opening alink says it loaded
+- [Test 123](#test-123): previewed link changes nothing before it is confirmed
+- [Test 124](#test-124): confirming the preview closes it
+- [Test 125](#test-125): confirming the preview loads the link after the past rounds
+- [Test 126](#test-126): confirming the preview says the link loaded
+- [Test 127](#test-127): link that is not one says so
+- [Test 128](#test-128): link that is not one sounds the error
+- [Test 129](#test-129): address without alink opens no dialog
+- [Test 130](#test-130): opening the app twice starts one new round
+- [Test 131](#test-131): opening the app twice draws once on load
+- [Test 132](#test-132): draw on load is silent
+- [Test 133](#test-133): share link opens at the same edition in another picker
+- [Test 134](#test-134): share link opens at the same pool in another picker
+- [Test 135](#test-135): open link dialog turns down text that is not alink
+- [Test 136](#test-136): text that is not alink sounds the error
+- [Test 137](#test-137): text that is not alink leaves the dialog open
+- [Test 138](#test-138): open link dialog takes alink without its address
+- [Test 139](#test-139): link taken by the dialog closes it
+- [Test 140](#test-140): link taken by the dialog loads
+- [Test 141](#test-141): preset loads its draws in place of the sessions
+- [Test 142](#test-142): loading apreset clears undo
+- [Test 143](#test-143): same message again is anew message
+- [Test 144](#test-144): file that is not apreset says so by name
+- [Test 145](#test-145): file that is not apreset sounds the error
+- [Test 146](#test-146): saving apreset asks for afile named with the version and the time
+- [Test 147](#test-147): loading apreset asks the screen for afile
+- [Test 148](#test-148): editions banner opens its store page
+- [Test 149](#test-149): edition without astore page says why
+- [Test 150](#test-150): tech tree opens at its start before adraw
+- [Test 151](#test-151): tech tree opens at the current civ
+- [Test 152](#test-152): opening an outside link closes the menu
+- [Test 153](#test-153): outside link is handed to the screen
+- [Test 154](#test-154): link no app can open says so
+- [Test 155](#test-155): link no app can open sounds the error
+- [Test 156](#test-156): toggling aciv sounds the click
+- [Test 157](#test-157): disable all turns every civ off
+- [Test 158](#test-158): enable all turns on the editions civs
+- [Test 159](#test-159): every dlc toggle has civs in its edition
+- [Test 160](#test-160): dlc toggle turns only its own civs off
+- [Test 161](#test-161): dlc toggle turns its civs on once they are all off
+- [Test 162](#test-162): changing the pool clears undo and redo
+- [Test 163](#test-163): changing the pool keeps the rounds draws
+- [Test 164](#test-164): change that leaves the pool as it was keeps undo
+- [Test 165](#test-165): with auto reset achange of the pool starts anew round
+- [Test 166](#test-166): turning auto toggle on turns on the editions older civs
+- [Test 167](#test-167): turning auto toggle off turns the older civs off
+- [Test 168](#test-168): with auto toggle switching edition turns on its older civs
+- [Test 169](#test-169): auto reset is saved
+- [Test 170](#test-170): round fits awhole number of tiles along an edge
+- [Test 171](#test-171): round keeps at least one tile on ashort edge
+- [Test 172](#test-172): repeat keeps the tiles at their own size
+- [Test 173](#test-173): page is the size page measures it in
+- [Test 174](#test-174): strips are the size page measures them in
+- [Test 175](#test-175): strips reach from their top to the pages bottom
+- [Test 176](#test-176): each strips top rows are the pages own so it meets the page without aseam
+- [Test 177](#test-177): each tabs touch box covers its drawn tab
+- [Test 178](#test-178): tabs touch boxes run left to right without overlap
+- [Test 179](#test-179): gaps between the tabs are see through
+- [Test 180](#test-180): page is opaque all along the edges of the tabs content
+- [Test 181](#test-181): crop takes in all of the art that shows
+- [Test 182](#test-182): art shows at the crops left edge
+- [Test 183](#test-183): art shows at the crops right edge
+- [Test 184](#test-184): art shows at the crops top edge
+- [Test 185](#test-185): art shows at the crops bottom edge
+- [Test 186](#test-186): page scales its left margin to the size it is drawn at
+- [Test 187](#test-187): page scales its right margin to the size it is drawn at
+- [Test 188](#test-188): page scales its top margin to the size it is drawn at
+- [Test 189](#test-189): page scales its bottom margin to the size it is drawn at
+- [Test 190](#test-190): page scales the tabs top to the size it is drawn at
+- [Test 191](#test-191): slider with asingle value keeps its knob at the start
+- [Test 192](#test-192): finger on the knob reads its value for every value and width
+- [Test 193](#test-193): finger right of the slider reads the maximum
+- [Test 194](#test-194): swipe left draws
+- [Test 195](#test-195): swipe right undoes
+- [Test 196](#test-196): swipe up rerolls
+- [Test 197](#test-197): swipe down resets
+- [Test 198](#test-198): axis is unsettled while the finger is within the slop
+- [Test 199](#test-199): axis settles sideways when the finger went further sideways
+- [Test 200](#test-200): axis settles up and down when the finger went further that way
+- [Test 201](#test-201): diagonal swipe settles up and down
+- [Test 202](#test-202): draw swipe takes the current civ towards the edge fading it out
+- [Test 203](#test-203): other swipes fade the current civ in place
+- [Test 204](#test-204): at the end of its travel the new civ is in place
+- [Test 205](#test-205): lifted swipe glides on from the fingers speed
+- [Test 206](#test-206): stopped finger glides for350 milliseconds
+- [Test 207](#test-207): fast finger glides for at least80 milliseconds
+- [Test 208](#test-208): grid has as many civs to a row as asked
+- [Test 209](#test-209): every civ keeps its place in every edition and newer civs leave theirs empty
+- [Test 210](#test-210): hidden dlc toggles are toggles the data has
+- [Test 211](#test-211): each editions shown dlc toggles fit in three rows of two
+- [Test 212](#test-212): pinch keeps the civ tiles to arow within three and eight
+- [Test 213](#test-213): compacted civs of an edition leave no place empty
+- [Test 214](#test-214): knob sits halfway when the log is scrolled halfway
+- [Test 215](#test-215): knob reaches the bottom once the log cannot scroll further
+- [Test 216](#test-216): knob stays at the top of alog that does not scroll
+- [Test 217](#test-217): dragging the knob down from the top scrolls in proportion
+- [Test 218](#test-218): press on the track pages by at least aline
 
 Accessibility tests:
 
-- [Test 214](#test-214): page text has minimum contrast on the parchment
-- [Test 215](#test-215): swipe hints have minimum contrast on the parchment
-- [Test 216](#test-216): menu items have minimum contrast
-- [Test 217](#test-217): pressed menu item has minimum contrast
-- [Test 218](#test-218): log lines have minimum contrast
-- [Test 219](#test-219): text field text has minimum contrast
-- [Test 220](#test-220): status message has minimum contrast
+- [Test 219](#test-219): page text has minimum contrast on the parchment
+- [Test 220](#test-220): swipe hints have minimum contrast on the parchment
+- [Test 221](#test-221): menu items have minimum contrast
+- [Test 222](#test-222): pressed menu item has minimum contrast
+- [Test 223](#test-223): log lines have minimum contrast
+- [Test 224](#test-224): text field text has minimum contrast
+- [Test 225](#test-225): status message has minimum contrast
 
 Maintainability tests:
 
-- [Test 221](#test-221): code has no comments
-- [Test 222](#test-222): no function is longer than sixty lines
+- [Test 226](#test-226): code has no comments
+- [Test 227](#test-227): no function is longer than sixty lines
 
 ## Test 1
 
@@ -1163,13 +1168,13 @@ The app's former `PickerViewTest`, "the counter counts this round's draws of civ
 ## Test 65
 
 ### File residence:
-`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 15-18
+`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 16-19
 
 ### Purpose:
 Verify that new settings are the web version's defaults and save in its format.
 
 ### Assertion expectation:
-`Settings().toJson()` equals the web version's defaults as JSON, less its web-only ones, with the app's own two.
+`Settings().toJson()` equals the web version's defaults as JSON, less its web-only ones, with the app's own three.
 
 ### Origin:
 The app's former `SettingsTest`, "new settings are the web version's defaults, and save as it does"
@@ -1177,7 +1182,7 @@ The app's former `SettingsTest`, "new settings are the web version's defaults, a
 ## Test 66
 
 ### File residence:
-`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 20-28
+`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 21-30
 
 ### Purpose:
 Verify that settings read back as they were saved.
@@ -1191,7 +1196,7 @@ The app's former `SettingsTest`, "settings read back as they were saved"
 ## Test 67
 
 ### File residence:
-`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 30-34
+`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 32-36
 
 ### Purpose:
 Verify that a setting that is missing or of the wrong type keeps its default.
@@ -1205,7 +1210,7 @@ The app's former `SettingsTest`, "a setting that's missing or of the wrong type 
 ## Test 68
 
 ### File residence:
-`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 36-41
+`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 38-43
 
 ### Purpose:
 Verify that a saved freshness below 1 or not whole reads as 1, and above the most as the most.
@@ -1219,7 +1224,7 @@ The app's former `SettingsTest`, "freshness below 1 or not whole reads as 1, and
 ## Test 69
 
 ### File residence:
-`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 43-48
+`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 45-50
 
 ### Purpose:
 Verify that a saved number of civ tiles to a row reads within 3 and 8, and one not whole as the default.
@@ -1233,7 +1238,7 @@ The app only.
 ## Test 70
 
 ### File residence:
-`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 50-54
+`app/src/test/java/net/frcp/app/picker/SettingsTest.kt`, lines 52-56
 
 ### Purpose:
 Verify that anything that is not saved settings reads as the defaults.
@@ -1429,6 +1434,62 @@ The app's former `SettingsTest`, "every UI sound loads ahead, and the sounds are
 ## Test 84
 
 ### File residence:
+`app/src/test/java/net/frcp/app/picker/VmSettingsActionsTest.kt`, lines 120-123
+
+### Purpose:
+Verify that the options have two pages, General and Interface (Req. 46).
+
+### Assertion expectation:
+`OptionsPage.entries` are named General and Interface, in that order.
+
+### Origin:
+Requirement 46
+
+## Test 85
+
+### File residence:
+`app/src/test/java/net/frcp/app/picker/VmSettingsActionsTest.kt`, lines 125-130
+
+### Purpose:
+Verify that the options open on the General page (Req. 50).
+
+### Assertion expectation:
+After `openOptions()`, the dialog is `Dialog.Options(General)`.
+
+### Origin:
+Requirement 50
+
+## Test 86
+
+### File residence:
+`app/src/test/java/net/frcp/app/picker/VmSettingsActionsTest.kt`, lines 132-138
+
+### Purpose:
+Verify that the options' next page after General is Interface (Req. 51).
+
+### Assertion expectation:
+After `openOptions()` and `turnOptionsPage(1)`, the dialog is `Dialog.Options(Interface)`.
+
+### Origin:
+Requirement 51
+
+## Test 87
+
+### File residence:
+`app/src/test/java/net/frcp/app/picker/VmSettingsActionsTest.kt`, lines 140-146
+
+### Purpose:
+Verify that the options' previous page before Interface is General (Req. 51).
+
+### Assertion expectation:
+After `openOptions(Interface)` and `turnOptionsPage(-1)`, the dialog is `Dialog.Options(General)`.
+
+### Origin:
+Requirement 51
+
+## Test 88
+
+### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/DrawingTest.kt`, lines 31-34
 
 ### Purpose:
@@ -1440,7 +1501,7 @@ After one draw more than the pool holds, every edition's log has 2 rounds.
 ### Origin:
 The app's former `DrawingTest`, "drawing a whole pool draws every civ once, in every edition, and the next d…"
 
-## Test 85
+## Test 89
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/DrawingTest.kt`, lines 36-47
@@ -1454,7 +1515,7 @@ Over two pools of swipes, `swipeCell(Draw)` before each equals the current civ a
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following the fi…"
 
-## Test 86
+## Test 90
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/DrawingTest.kt`, lines 49-52
@@ -1468,7 +1529,7 @@ The view's `flash` is `Empty pool!`.
 ### Origin:
 The app's former `DrawingTest`, "an empty pool draws nothing, says so and sounds the error, until the pool c…"
 
-## Test 87
+## Test 91
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/DrawingTest.kt`, lines 54-57
@@ -1482,7 +1543,7 @@ The last sound played is `error_sound`.
 ### Origin:
 The app's former `DrawingTest`, "an empty pool draws nothing, says so and sounds the error, until the pool c…"
 
-## Test 88
+## Test 92
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/DrawingTest.kt`, lines 59-64
@@ -1496,7 +1557,7 @@ After Celts is toggled on, the view's `flash` is null.
 ### Origin:
 The app's former `DrawingTest`, "an empty pool draws nothing, says so and sounds the error, until the pool c…"
 
-## Test 89
+## Test 93
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/DrawingTest.kt`, lines 66-69
@@ -1510,7 +1571,7 @@ With no random source, the view's `flash` is `No random source`.
 ### Origin:
 The app's former `DrawingTest`, "without a random source, nothing is drawn and the screen says why"
 
-## Test 90
+## Test 94
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmDrawSoundTest.kt`, lines 22-25
@@ -1524,7 +1585,7 @@ A new view model has loaded `sounds/civ/legacy/random.webm`.
 ### Origin:
 The app's former `DrawingTest`, "the next draw's jingle and random's load ahead, and a draw plays the one lo…"
 
-## Test 91
+## Test 95
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmDrawSoundTest.kt`, lines 27-37
@@ -1538,7 +1599,7 @@ Before each of 10 draws, the jingle of the civ `swipeCell(Draw)` shows is among 
 ### Origin:
 The app's former `DrawingTest`, "the next draw's jingle and random's load ahead, and a draw plays the one lo…"
 
-## Test 92
+## Test 96
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmDrawSoundTest.kt`, lines 39-42
@@ -1552,7 +1613,7 @@ The last sound played is `button_sound`.
 ### Origin:
 The app's former `DrawingTest`, "with jingles off, a draw sounds the button and no jingle loads"
 
-## Test 93
+## Test 97
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmDrawSoundTest.kt`, lines 44-48
@@ -1566,7 +1627,7 @@ After a draw with jingles off, no loaded sound is under `sounds/civ/`.
 ### Origin:
 The app's former `DrawingTest`, "with jingles off, a draw sounds the button and no jingle loads"
 
-## Test 94
+## Test 98
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmDrawSoundTest.kt`, lines 50-53
@@ -1580,7 +1641,7 @@ Drawing Britons plays `sounds/civ/legacy/britons.webm`.
 ### Origin:
 The app's former `DrawingTest`, "a civ plays its legacy jingle while legacy jingles are on, and its new one…"
 
-## Test 95
+## Test 99
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 32-39
@@ -1594,7 +1655,7 @@ After 3 draws, a reset and an undo, the round is the 3 draws again.
 ### Origin:
 The app's former `DrawingTest`, "undo takes back draws and resets one at a time, and redo brings them back"
 
-## Test 96
+## Test 100
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 41-47
@@ -1608,7 +1669,7 @@ After 3 draws and an undo, the last sound is the second civ's jingle.
 ### Origin:
 The app's former `DrawingTest`, "undo takes back draws and resets one at a time, and redo brings them back"
 
-## Test 97
+## Test 101
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 49-53
@@ -1622,7 +1683,7 @@ The saved log is the round of 3 draws followed by an empty round.
 ### Origin:
 The app's former `DrawingTest`, "undo takes back draws and resets one at a time, and redo brings them back"
 
-## Test 98
+## Test 102
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 55-60
@@ -1636,7 +1697,7 @@ After an undo and a new draw, redo plays `error_sound`.
 ### Origin:
 The app's former `DrawingTest`, "a new draw clears what redo would bring back"
 
-## Test 99
+## Test 103
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 62-65
@@ -1650,7 +1711,7 @@ After 210 draws and 201 undos, the log still holds 10 draws.
 ### Origin:
 The app's former `DrawingTest`, "undo goes back up to 200 steps"
 
-## Test 100
+## Test 104
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 67-71
@@ -1664,7 +1725,7 @@ After 2 draws, `swipeCell(Undo)` is the first civ drawn.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following the fi…"
 
-## Test 101
+## Test 105
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 73-79
@@ -1678,7 +1739,7 @@ After 2 draws and `swipe(Undo)`, the current civ is the first civ drawn.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following the fi…"
 
-## Test 102
+## Test 106
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 81-85
@@ -1692,7 +1753,7 @@ After 1 draw, `swipeCell(Undo)` is `randomCell`.
 ### Origin:
 The app's former `DrawingTest`, "a swipe right shows the civ undo goes back to, and random before the first…"
 
-## Test 103
+## Test 107
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmUndoTest.kt`, lines 87-90
@@ -1706,7 +1767,7 @@ On a new picker, `swipeCell(Undo)` is null.
 ### Origin:
 The app's former `DrawingTest`, "a swipe right shows the civ undo goes back to, and random before the first…"
 
-## Test 104
+## Test 108
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 39-45
@@ -1720,7 +1781,7 @@ After 3 draws, `swipeCell(Reroll)` equals the current civ after `swipe(Reroll)`.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following the fi…"
 
-## Test 105
+## Test 109
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 47-51
@@ -1734,7 +1795,7 @@ The last draw's count `k` is the same before and after the re-roll.
 ### Origin:
 The app's former `DrawingTest`, "a swipe up swaps the civ it shows for the current one, without counting ano…"
 
-## Test 106
+## Test 110
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 53-57
@@ -1748,7 +1809,7 @@ The swapped-out civ is in the view's `remaining`.
 ### Origin:
 The app's former `DrawingTest`, "a swipe up swaps the civ it shows for the current one, without counting ano…"
 
-## Test 107
+## Test 111
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 59-63
@@ -1762,7 +1823,7 @@ The last sound played is the current civ's jingle.
 ### Origin:
 The app's former `DrawingTest`, "a swipe up swaps the civ it shows for the current one, without counting ano…"
 
-## Test 108
+## Test 112
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 65-70
@@ -1776,7 +1837,7 @@ After an undo and a re-roll, redo plays `error_sound`.
 ### Origin:
 The app's former `DrawingTest`, "a re-roll clears redo, which would otherwise undo it"
 
-## Test 109
+## Test 113
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 72-75
@@ -1790,7 +1851,7 @@ On a new picker, `swipeCell(Reroll)` is null.
 ### Origin:
 The app's former `DrawingTest`, "a re-roll needs a draw to swap and another civ to swap in"
 
-## Test 110
+## Test 114
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmRerollTest.kt`, lines 77-80
@@ -1804,7 +1865,7 @@ With a pool of Celts alone, drawn, `reroll` plays `error_sound`.
 ### Origin:
 The app's former `DrawingTest`, "a re-roll needs a draw to swap and another civ to swap in"
 
-## Test 111
+## Test 115
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 23-26
@@ -1818,7 +1879,7 @@ On a new picker, `swipeCell(Reset)` is null.
 ### Origin:
 The app's former `DrawingTest`, "a swipe down closes the round with random's jingle, and does nothing on a r…"
 
-## Test 112
+## Test 116
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 28-31
@@ -1832,7 +1893,7 @@ On a new picker, no sound has played after `reset`.
 ### Origin:
 The app's former `DrawingTest`, "a swipe down closes the round with random's jingle, and does nothing on a r…"
 
-## Test 113
+## Test 117
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 33-37
@@ -1846,7 +1907,7 @@ After 1 draw, `swipeCell(Reset)` is `randomCell`.
 ### Origin:
 The app's former `DrawingTest`, "a swipe down closes the round with random's jingle, and does nothing on a r…"
 
-## Test 114
+## Test 118
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 39-42
@@ -1860,7 +1921,7 @@ After 1 draw and `swipe(Reset)`, the view's `drawn` is 0.
 ### Origin:
 The app's former `DrawingTest`, "a swipe down closes the round with random's jingle, and does nothing on a r…"
 
-## Test 115
+## Test 119
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 44-47
@@ -1874,7 +1935,7 @@ After 1 draw and `swipe(Reset)`, the last sound is random's jingle.
 ### Origin:
 The app's former `DrawingTest`, "a swipe down closes the round with random's jingle, and does nothing on a r…"
 
-## Test 116
+## Test 120
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 49-52
@@ -1888,7 +1949,7 @@ After 2 draws more than the pool holds and `clearLog`, the log has 1 round.
 ### Origin:
 The app's former `DrawingTest`, "clearing the log keeps this round only, and clears undo as the web page does"
 
-## Test 117
+## Test 121
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/draws/VmResetTest.kt`, lines 54-59
@@ -1902,7 +1963,7 @@ After `clearLog`, undo plays `error_sound`.
 ### Origin:
 The app's former `DrawingTest`, "clearing the log keeps this round only, and clears undo as the web page does"
 
-## Test 118
+## Test 122
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 36-39
@@ -1916,7 +1977,7 @@ The toast reads `Loaded the shared link`.
 ### Origin:
 The app's former `LinkTest`, "a share link opens the app at the shared pool and its draws"
 
-## Test 119
+## Test 123
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 41-44
@@ -1930,7 +1991,7 @@ The log is still the one round with Huns 1/56.
 ### Origin:
 The app's former `LinkTest`, "a link over a picker with draws shows what it loads first, and loads once that…"
 
-## Test 120
+## Test 124
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 46-49
@@ -1944,7 +2005,7 @@ After `loadPreviewedLink`, the dialog is null.
 ### Origin:
 The app's former `LinkTest`, "a link over a picker with draws shows what it loads first, and loads once that…"
 
-## Test 121
+## Test 125
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 51-54
@@ -1958,7 +2019,7 @@ The log is the round with Huns, then the link's Celts and Britons.
 ### Origin:
 The app's former `LinkTest`, "a link over a picker with draws shows what it loads first, and loads once that…"
 
-## Test 122
+## Test 126
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 56-59
@@ -1972,7 +2033,7 @@ The toast reads `Loaded the shared link`.
 ### Origin:
 The app's former `LinkTest`, "a link over a picker with draws shows what it loads first, and loads once that…"
 
-## Test 123
+## Test 127
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 61-65
@@ -1986,7 +2047,7 @@ The dialog is the message `Link not recognised` with its explanation.
 ### Origin:
 The app's former `LinkTest`, "a link that isn't one says so and changes nothing"
 
-## Test 124
+## Test 128
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 67-70
@@ -2000,7 +2061,7 @@ Launching with `#p=nonsense` plays `error_sound`.
 ### Origin:
 The app's former `LinkTest`, "a link that isn't one says so and changes nothing"
 
-## Test 125
+## Test 129
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/LinkTest.kt`, lines 72-75
@@ -2014,7 +2075,7 @@ No address, the site's address and `#about` all leave the dialog null.
 ### Origin:
 The app's former `LinkTest`, "an address without a link opens the app as the launcher does"
 
-## Test 126
+## Test 130
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 44-47
@@ -2028,7 +2089,7 @@ With new round on visit, two calls of `onLaunch` leave 2 rounds in the log.
 ### Origin:
 The app's former `LinkTest`, "opening the app is one visit, which starts a new round with that setting and d…"
 
-## Test 127
+## Test 131
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 49-52
@@ -2042,7 +2103,7 @@ With draw on load, two calls of `onLaunch` leave 1 draw in the round.
 ### Origin:
 The app's former `LinkTest`, "opening the app is one visit, which starts a new round with that setting and d…"
 
-## Test 128
+## Test 132
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 54-57
@@ -2056,7 +2117,7 @@ No sound has played after `onLaunch`.
 ### Origin:
 The app's former `LinkTest`, "opening the app is one visit, which starts a new round with that setting and d…"
 
-## Test 129
+## Test 133
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 59-62
@@ -2070,7 +2131,7 @@ A link shared from HD opens a new picker at edition `HD`.
 ### Origin:
 The app's former `LinkTest`, "a picker's share link opens as the same pool and round in another"
 
-## Test 130
+## Test 134
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 64-68
@@ -2084,7 +2145,7 @@ The new picker's pool equals the sharing picker's, with every fourth HD civ off.
 ### Origin:
 The app's former `LinkTest`, "a picker's share link opens as the same pool and round in another"
 
-## Test 131
+## Test 135
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 70-73
@@ -2098,7 +2159,7 @@ Verify that the Open Link dialog turns down text that is not a link.
 ### Origin:
 The app's former `LinkTest`, "the Open Link dialog takes a link, and turns down other text"
 
-## Test 132
+## Test 136
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 75-78
@@ -2112,7 +2173,7 @@ After `openLinkText("hello")`, the last sound is `error_sound`.
 ### Origin:
 The app's former `LinkTest`, "the Open Link dialog takes a link, and turns down other text"
 
-## Test 133
+## Test 137
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 80-83
@@ -2126,7 +2187,7 @@ After `openLinkText("hello")`, the dialog is still `OpenLink`.
 ### Origin:
 The app's former `LinkTest`, "the Open Link dialog takes a link, and turns down other text"
 
-## Test 134
+## Test 138
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 85-88
@@ -2140,7 +2201,7 @@ Verify that the Open Link dialog takes a link without its address.
 ### Origin:
 The app's former `LinkTest`, "the Open Link dialog takes a link, and turns down other text"
 
-## Test 135
+## Test 139
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 90-93
@@ -2154,7 +2215,7 @@ After the link is taken, the dialog is null.
 ### Origin:
 The app's former `LinkTest`, "the Open Link dialog takes a link, and turns down other text"
 
-## Test 136
+## Test 140
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmLaunchTest.kt`, lines 95-98
@@ -2168,7 +2229,7 @@ The log is one round: Celts 1/31, then Britons 2/31.
 ### Origin:
 The app's former `LinkTest`, "the Open Link dialog takes a link, and turns down other text"
 
-## Test 137
+## Test 141
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 30-33
@@ -2182,7 +2243,7 @@ After `round-start.txt` loads over a round with a draw, the round is Celts, Mong
 ### Origin:
 The app's former `LinkTest`, "a preset file loads its pool and draws in place of the session, and clears undo"
 
-## Test 138
+## Test 142
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 35-40
@@ -2196,7 +2257,7 @@ After a draw and a loaded preset, undo plays `error_sound`.
 ### Origin:
 The app's former `LinkTest`, "a preset file loads its pool and draws in place of the session, and clears undo"
 
-## Test 139
+## Test 143
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 42-48
@@ -2210,7 +2271,7 @@ The toast after a second load of the preset differs from the first.
 ### Origin:
 The app's former `LinkTest`, "a preset file loads its pool and draws in place of the session, and clears undo"
 
-## Test 140
+## Test 144
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 50-55
@@ -2224,7 +2285,7 @@ For the text `hello` and for none, the dialog is `Preset not recognised`, naming
 ### Origin:
 The app's former `LinkTest`, "a file that isn't a preset, or couldn't be read, says so by name and changes n…"
 
-## Test 141
+## Test 145
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 57-60
@@ -2238,7 +2299,7 @@ For the text `hello` and for none, the last sound is `error_sound`.
 ### Origin:
 The app's former `LinkTest`, "a file that isn't a preset, or couldn't be read, says so by name and changes n…"
 
-## Test 142
+## Test 146
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 62-70
@@ -2252,7 +2313,7 @@ The file name matches `FRCP Preset v<version>a @yyyy.mm.dd hhmmss.txt`.
 ### Origin:
 The app's former `LinkTest`, "saving a preset asks for a file named with the app's version and the time"
 
-## Test 143
+## Test 147
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmPresetTest.kt`, lines 72-77
@@ -2266,7 +2327,7 @@ After `loadPreset`, the effect is `LoadPreset`.
 ### Origin:
 The app's former `LinkTest`, "saving a preset asks for a file named with the app's version and the time"
 
-## Test 144
+## Test 148
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 25-30
@@ -2280,7 +2341,7 @@ In DE, `openEditionPage` asks the screen to open DE's `url` from `data.json`.
 ### Origin:
 The app's former `LinkTest`, "the edition's banner opens its store page, or says why it has none"
 
-## Test 145
+## Test 149
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 32-39
@@ -2294,7 +2355,7 @@ In AOK, `openEditionPage` shows a message with AOK's short name and store note.
 ### Origin:
 The app's former `LinkTest`, "the edition's banner opens its store page, or says why it has none"
 
-## Test 146
+## Test 150
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 41-46
@@ -2308,7 +2369,7 @@ The effect is to open `https://aoe2techtree.net/`.
 ### Origin:
 The app's former `LinkTest`, "the tech tree opens at the current civ, or at its start before a draw"
 
-## Test 147
+## Test 151
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 48-54
@@ -2322,7 +2383,7 @@ After a draw, the effect is to open the address with `#` and the civ's tech tree
 ### Origin:
 The app's former `LinkTest`, "the tech tree opens at the current civ, or at its start before a draw"
 
-## Test 148
+## Test 152
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 56-59
@@ -2336,7 +2397,7 @@ With the menu open, `openExternal` leaves `menuOpen` false.
 ### Origin:
 The app's former `LinkTest`, "a link no app can open says so"
 
-## Test 149
+## Test 153
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 61-64
@@ -2350,7 +2411,7 @@ Verify that a link out of the app is handed to the screen to open.
 ### Origin:
 The app's former `LinkTest`, "a link no app can open says so"
 
-## Test 150
+## Test 154
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 66-69
@@ -2364,7 +2425,7 @@ After `linkFailed`, the toast reads `No app here can open that`.
 ### Origin:
 The app's former `LinkTest`, "a link no app can open says so"
 
-## Test 151
+## Test 155
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/links/VmOutLinkTest.kt`, lines 71-74
@@ -2378,7 +2439,7 @@ After `linkFailed`, the last sound is `error_sound`.
 ### Origin:
 The app's former `LinkTest`, "a link no app can open says so"
 
-## Test 152
+## Test 156
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/PoolTest.kt`, lines 25-28
@@ -2392,7 +2453,7 @@ The last sound played is `click_sound`.
 ### Origin:
 The app's former `PoolTest`, "a civ toggles off and on again"
 
-## Test 153
+## Test 157
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/PoolTest.kt`, lines 30-35
@@ -2406,7 +2467,7 @@ In HD, the pool is empty after `disableAll`.
 ### Origin:
 The app's former `PoolTest`, "Enable All turns on the edition's civs, and Disable All turns them all off"
 
-## Test 154
+## Test 158
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/PoolTest.kt`, lines 37-43
@@ -2420,7 +2481,7 @@ In HD, after `disableAll` and `enableAll`, the pool is HD's civs.
 ### Origin:
 The app's former `PoolTest`, "Enable All turns on the edition's civs, and Disable All turns them all off"
 
-## Test 155
+## Test 159
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmDlcToggleTest.kt`, lines 26-29
@@ -2434,7 +2495,7 @@ No DLC toggle in `data.json` is without civs in its edition.
 ### Origin:
 The app's former `PoolTest`, "a DLC toggle turns its civs off while any is on, and on once they're all off"
 
-## Test 156
+## Test 160
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmDlcToggleTest.kt`, lines 31-35
@@ -2448,7 +2509,7 @@ For every toggle, the pool after one `toggleDlc` is the edition's civs less the 
 ### Origin:
 The app's former `PoolTest`, "a DLC toggle turns its civs off while any is on, and on once they're all off"
 
-## Test 157
+## Test 161
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmDlcToggleTest.kt`, lines 37-40
@@ -2462,7 +2523,7 @@ For every toggle, the pool after two `toggleDlc` is the edition's civs again.
 ### Origin:
 The app's former `PoolTest`, "a DLC toggle turns its civs off while any is on, and on once they're all off"
 
-## Test 158
+## Test 162
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 38-41
@@ -2476,7 +2537,7 @@ After a change of the pool, an undo and a redo play `error_sound` twice.
 ### Origin:
 The app's former `PoolTest`, "changing the pool clears undo and redo"
 
-## Test 159
+## Test 163
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 43-46
@@ -2490,7 +2551,7 @@ The round still has its 1 draw.
 ### Origin:
 The app's former `PoolTest`, "changing the pool clears undo and redo"
 
-## Test 160
+## Test 164
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 48-55
@@ -2504,7 +2565,7 @@ After a draw and `enableAll` on a full pool, undo empties the round.
 ### Origin:
 The app's former `PoolTest`, "a change that leaves the pool as it was keeps undo"
 
-## Test 161
+## Test 165
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 57-61
@@ -2518,7 +2579,7 @@ After Wu is toggled off, the log is the round of 2 draws and an empty round.
 ### Origin:
 The app's former `PoolTest`, "with auto-reset, a change of the pool starts a new round"
 
-## Test 162
+## Test 166
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 63-66
@@ -2532,7 +2593,7 @@ From an empty pool in DE, the pool becomes the civs of DE's `olderDlcs`.
 ### Origin:
 The app's former `PoolTest`, "turning auto-toggle on turns on the edition's older civs, and turning it off t…"
 
-## Test 163
+## Test 167
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 68-71
@@ -2546,7 +2607,7 @@ After two `toggleAutoToggle` from an empty pool, the pool is empty again.
 ### Origin:
 The app's former `PoolTest`, "turning auto-toggle on turns on the edition's older civs, and turning it off t…"
 
-## Test 164
+## Test 168
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 73-78
@@ -2560,7 +2621,7 @@ From an empty pool, `setEdition("HD")` makes the pool the civs of HD's `olderDlc
 ### Origin:
 The app's former `PoolTest`, "with auto-toggle, switching edition turns on its older civs"
 
-## Test 165
+## Test 169
 
 ### File residence:
 `app/src/test/java/net/frcp/app/picker/pool/VmPoolRoundTest.kt`, lines 80-85
@@ -2574,7 +2635,7 @@ After `toggleAutoReset`, the stored `autoReset` is true.
 ### Origin:
 The app's former `PoolTest`, "auto-reset is saved"
 
-## Test 166
+## Test 170
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiTileTest.kt`, lines 10-13
@@ -2588,7 +2649,7 @@ A 100 px edge of 38 px tiles gets tiles 100/3 px long.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "round fits a whole number of tiles"
 
-## Test 167
+## Test 171
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiTileTest.kt`, lines 15-18
@@ -2602,7 +2663,7 @@ A 10 px edge of 38 px tiles gets one tile 10 px long.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "round fits a whole number of tiles"
 
-## Test 168
+## Test 172
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiTileTest.kt`, lines 20-23
@@ -2616,7 +2677,7 @@ A 100 px edge of 38 px tiles keeps tiles 38 px long.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "repeat keeps the tiles at their own size"
 
-## Test 169
+## Test 173
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 59-62
@@ -2630,7 +2691,7 @@ The PNG is Page.ART_WIDTH by Page.ART_HEIGHT pixels.
 ### Origin:
 The app's former `PageArtTest`, "the page and its strips are the sizes Page measures them in"
 
-## Test 170
+## Test 174
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 64-68
@@ -2644,7 +2705,7 @@ Each strip PNG is Page.ART_WIDTH by Page.STRIP_HEIGHT pixels.
 ### Origin:
 The app's former `PageArtTest`, "the page and its strips are the sizes Page measures them in"
 
-## Test 171
+## Test 175
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 70-73
@@ -2658,7 +2719,7 @@ Page.STRIP_TOP + Page.STRIP_HEIGHT equals Page.ART_HEIGHT.
 ### Origin:
 The app's former `PageArtTest`, "the page and its strips are the sizes Page measures them in"
 
-## Test 172
+## Test 176
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 75-80
@@ -2672,7 +2733,7 @@ In every strip's top 40 rows, no channel differs from the page's by more than 2.
 ### Origin:
 The app's former `PageArtTest`, "each strip's top rows are the page's own, so it meets the page..."
 
-## Test 173
+## Test 177
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 82-91
@@ -2686,7 +2747,7 @@ On every strip, at least 95 % of each Page.TABS box is opaque on the labels' row
 ### Origin:
 The app's former `PageArtTest`, "each tab's touch box covers its drawn tab, and leaves out the gaps..."
 
-## Test 174
+## Test 178
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 93-97
@@ -2700,7 +2761,7 @@ Each box in Page.TABS ends left of where the next one starts.
 ### Origin:
 The app's former `PageArtTest`, "each tab's touch box covers its drawn tab, and leaves out the gaps..."
 
-## Test 175
+## Test 179
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 99-107
@@ -2714,7 +2775,7 @@ On every strip, the pixel midway between two tab boxes is not opaque.
 ### Origin:
 The app's former `PageArtTest`, "each tab's touch box covers its drawn tab, and leaves out the gaps..."
 
-## Test 176
+## Test 180
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 109-123
@@ -2728,7 +2789,7 @@ With every strip, the art is at least 250/255 opaque all along the content's edg
 ### Origin:
 The app's former `PageArtTest`, "the tabs' content lies on the page, which is opaque all along..."
 
-## Test 177
+## Test 181
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 125-131
@@ -2742,7 +2803,7 @@ With every strip, no pixel outside the crop is half opaque or more.
 ### Origin:
 The app's former `PageArtTest`, "the crop takes in all of the art that shows"
 
-## Test 178
+## Test 182
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 133-136
@@ -2756,7 +2817,7 @@ Some pixel in the crop's leftmost column is half opaque or more.
 ### Origin:
 The app's former `PageArtTest`, "the crop leaves no margin of its own, as the art shows at each..."
 
-## Test 179
+## Test 183
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 138-141
@@ -2770,7 +2831,7 @@ Some pixel in the crop's rightmost column is half opaque or more.
 ### Origin:
 The app's former `PageArtTest`, "the crop leaves no margin of its own, as the art shows at each..."
 
-## Test 180
+## Test 184
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 143-146
@@ -2784,7 +2845,7 @@ Some pixel in the crop's top row is half opaque or more.
 ### Origin:
 The app's former `PageArtTest`, "the crop leaves no margin of its own, as the art shows at each..."
 
-## Test 181
+## Test 185
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 148-151
@@ -2798,7 +2859,7 @@ Some pixel in the crop's bottom row is half opaque or more.
 ### Origin:
 The app's former `PageArtTest`, "the crop leaves no margin of its own, as the art shows at each..."
 
-## Test 182
+## Test 186
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 153-156
@@ -2812,7 +2873,7 @@ At half size, left is (INNER_LEFT - CROP_LEFT) / 2 dp.
 ### Origin:
 The app's former `PageArtTest`, "Page scales the crop to the size it's drawn at"
 
-## Test 183
+## Test 187
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 158-161
@@ -2826,7 +2887,7 @@ At half size, right is (CROP_RIGHT - INNER_RIGHT) / 2 dp.
 ### Origin:
 The app's former `PageArtTest`, "Page scales the crop to the size it's drawn at"
 
-## Test 184
+## Test 188
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 163-166
@@ -2840,7 +2901,7 @@ At half size, top is (INNER_TOP - CROP_TOP) / 2 dp.
 ### Origin:
 The app's former `PageArtTest`, "Page scales the crop to the size it's drawn at"
 
-## Test 185
+## Test 189
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 168-171
@@ -2854,7 +2915,7 @@ At half size, bottom is (CROP_BOTTOM - PAGE_BOTTOM) / 2 dp.
 ### Origin:
 The app's former `PageArtTest`, "Page scales the crop to the size it's drawn at"
 
-## Test 186
+## Test 190
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/PageArtTest.kt`, lines 173-176
@@ -2868,7 +2929,7 @@ At half size, tabTop is (TAB_TOP - CROP_TOP) / 2 dp.
 ### Origin:
 The app's former `PageArtTest`, "Page scales the crop to the size it's drawn at"
 
-## Test 187
+## Test 191
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/widgets/UiSliderTest.kt`, lines 12-15
@@ -2882,7 +2943,7 @@ sliderKnobAt(5, 5, 5) is 32/340.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "a slider with a single value keeps its knob..."
 
-## Test 188
+## Test 192
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/widgets/UiSliderTest.kt`, lines 17-24
@@ -2896,7 +2957,7 @@ For widths 240, 340 and 1000 px, each value 1 to 28 reads back from its knob's p
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "a finger on the knob reads its value"
 
-## Test 189
+## Test 193
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/widgets/UiSliderTest.kt`, lines 26-29
@@ -2910,7 +2971,7 @@ sliderValueAt(1000, 340, 1, 28) is 28.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "a finger past the groove's ends reads as th..."
 
-## Test 190
+## Test 194
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 15-18
@@ -2924,7 +2985,7 @@ swipeKind(horizontal, -50) is Draw.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 191
+## Test 195
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 20-23
@@ -2938,7 +2999,7 @@ swipeKind(horizontal, 50) is Undo.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 192
+## Test 196
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 25-28
@@ -2952,7 +3013,7 @@ swipeKind(vertical, -50) is Reroll.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 193
+## Test 197
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 30-33
@@ -2966,7 +3027,7 @@ swipeKind(vertical, 50) is Reset.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 194
+## Test 198
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 35-38
@@ -2980,7 +3041,7 @@ swipeAxis(6, -8, slop 10) is null.
 ### Origin:
 The app's former `SwipeTest`, "the axis settles once the finger is past the slop"
 
-## Test 195
+## Test 199
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 40-43
@@ -2994,7 +3055,7 @@ swipeAxis(-12, 5, slop 10) is true.
 ### Origin:
 The app's former `SwipeTest`, "the axis settles once the finger is past the slop"
 
-## Test 196
+## Test 200
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 45-48
@@ -3008,7 +3069,7 @@ swipeAxis(4, 15, slop 10) is false.
 ### Origin:
 The app's former `SwipeTest`, "the axis settles once the finger is past the slop"
 
-## Test 197
+## Test 201
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 50-53
@@ -3022,7 +3083,7 @@ swipeAxis(11, -11, slop 10) is false.
 ### Origin:
 The app's former `SwipeTest`, "the axis settles once the finger is past the slop"
 
-## Test 198
+## Test 202
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 55-60
@@ -3036,7 +3097,7 @@ At 0, 30 and 90 px of 120, the icon is at that distance with alpha 1 - distance/
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 199
+## Test 203
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 62-66
@@ -3050,7 +3111,7 @@ At 30 px of 120, the icon is at distance 0 with alpha 0.75 for all three.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 200
+## Test 204
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 68-72
@@ -3064,7 +3125,7 @@ For all four kinds at full travel, the icon is at distance 0 with alpha 1.
 ### Origin:
 frcp.net `tests/swipe.test.js`, "phone swipes draw, undo, re-roll and reset, with the icons following..."
 
-## Test 201
+## Test 205
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 74-77
@@ -3078,7 +3139,7 @@ glideMillis(100 px, 1 px/ms) is 200 ms.
 ### Origin:
 The app's former `SwipeTest`, "a lifted swipe glides on from the finger's speed, taking 80 to 350 ms"
 
-## Test 202
+## Test 206
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 79-82
@@ -3092,7 +3153,7 @@ glideMillis(100 px, 0 px/ms) is 350 ms.
 ### Origin:
 The app's former `SwipeTest`, "a lifted swipe glides on from the finger's speed, taking 80 to 350 ms"
 
-## Test 203
+## Test 207
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/SwipeTest.kt`, lines 84-87
@@ -3106,7 +3167,7 @@ glideMillis(100 px, 10 px/ms) is 80 ms.
 ### Origin:
 The app's former `SwipeTest`, "a lifted swipe glides on from the finger's speed, taking 80 to 350 ms"
 
-## Test 204
+## Test 208
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/PoolTabTest.kt`, lines 14-18
@@ -3120,7 +3181,7 @@ For 3 to 8 to a row, every row but the last of the newest edition's grid holds t
 ### Origin:
 The app's former `PoolTabTest`, "the newest edition's grid holds every civ in alphabetical order..."
 
-## Test 205
+## Test 209
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/PoolTabTest.kt`, lines 20-28
@@ -3134,7 +3195,7 @@ In each edition, place i holds displayOrder[i] if it is in the edition, else nul
 ### Origin:
 The app's former `PoolTabTest`, "every civ keeps its place in every edition, and newer civs leave..."
 
-## Test 206
+## Test 210
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/PoolTabTest.kt`, lines 30-34
@@ -3148,7 +3209,7 @@ Every key in HIDDEN_DLC_TOGGLES is among some edition's dlcToggles.
 ### Origin:
 The app's former `PoolTabTest`, "the DLC toggles left out are toggles data json has..."
 
-## Test 207
+## Test 211
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/PoolTabTest.kt`, lines 36-40
@@ -3162,7 +3223,7 @@ For each edition, shownDlcToggles needs at most 3 rows of 2.
 ### Origin:
 The app's former `PoolTabTest`, "each edition's DLC toggles fit in three rows of two..."
 
-## Test 208
+## Test 212
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/PoolTabTest.kt`, lines 42-46
@@ -3176,7 +3237,21 @@ From 3 to a row a zoom of 10 gives 3, and from 8 a zoom of 0.1 gives 8.
 ### Origin:
 The app only.
 
-## Test 209
+## Test 213
+
+### File residence:
+`app/src/test/java/net/frcp/app/ui/tabs/PoolTabTest.kt`, lines 48-52
+
+### Purpose:
+Verify that compacted civs of an edition leave no place empty (Req. 52).
+
+### Assertion expectation:
+For every edition, the compacted `civGrid` is exactly the edition's civs in display order, with no null.
+
+### Origin:
+Requirement 52
+
+## Test 214
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/UiScrollBarTest.kt`, lines 13-16
@@ -3190,7 +3265,7 @@ scrollKnobTop(300 of 600, free 354) is 177.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "the scrollbar's knob starts at the top of i..."
 
-## Test 210
+## Test 215
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/UiScrollBarTest.kt`, lines 18-21
@@ -3204,7 +3279,7 @@ scrollKnobTop(590 of 600, at end, free 354) is 354.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "the knob reaches the bottom once the log ca..."
 
-## Test 211
+## Test 216
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/UiScrollBarTest.kt`, lines 23-26
@@ -3218,7 +3293,7 @@ scrollKnobTop(0 of 0, free 354) is 0.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "the knob reaches the bottom once the log ca..."
 
-## Test 212
+## Test 217
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/UiScrollBarTest.kt`, lines 28-31
@@ -3232,7 +3307,7 @@ scrollForKnobDrag(from 0, 177 px, range 600, free 354) is 300.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "dragging the knob scrolls the log in propor..."
 
-## Test 213
+## Test 218
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/tabs/UiScrollBarTest.kt`, lines 33-36
@@ -3246,7 +3321,7 @@ scrollPage(viewport 30, line 20) is 20.
 ### Origin:
 Desktop app's `ParchmentGeometryTest`; former `ControlsTest`, "a press on the track pages by a line short..."
 
-## Test 214
+## Test 219
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 42-45
@@ -3260,7 +3335,7 @@ Ink.Text on the page art's average colour has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 215
+## Test 220
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 47-50
@@ -3274,7 +3349,7 @@ Ink.Brown on the page art's average colour has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 216
+## Test 221
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 52-55
@@ -3288,7 +3363,7 @@ Ink.Cream on Ink.Menu has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 217
+## Test 222
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 57-60
@@ -3302,7 +3377,7 @@ Ink.Text on Ink.Gold has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 218
+## Test 223
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 62-65
@@ -3316,7 +3391,7 @@ Ink.LogText on Ink.LogBack has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 219
+## Test 224
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 67-70
@@ -3330,7 +3405,7 @@ White on Ink.Field has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 220
+## Test 225
 
 ### File residence:
 `app/src/test/java/net/frcp/app/ui/UiContrastTest.kt`, lines 72-75
@@ -3344,7 +3419,7 @@ White on Ink.Toast has a contrast of at least 4.5 to 1.
 ### Origin:
 frcp.net `tests/wcag.test.js`, "1.4.3, 1.4.6 Contrast (Enhanced): all text is at least 7:1, ..."
 
-## Test 221
+## Test 226
 
 ### File residence:
 `app/src/test/java/net/frcp/app/rules/CodeRulesTest.kt`, lines 24-32
@@ -3358,7 +3433,7 @@ No `*.kt` or `*.kts` file has `//` or `/*` outside a string; the failure lists e
 ### Origin:
 The app only.
 
-## Test 222
+## Test 227
 
 ### File residence:
 `app/src/test/java/net/frcp/app/rules/CodeRulesTest.kt`, lines 34-42

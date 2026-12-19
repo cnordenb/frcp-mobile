@@ -34,43 +34,43 @@ class LinkTest {
     private fun badLinkOpened() = openedAt("https://frcp.net/#p=nonsense")
 
     @Test
-    fun t118_openingALinkSaysItLoaded() {
+    fun t122_openingALinkSaysItLoaded() {
         assertEquals("Loaded the shared link", openedAt(HD_LINK).vm.toast?.text)
     }
 
     @Test
-    fun t119_previewedLinkChangesNothingBeforeItIsConfirmed() {
+    fun t123_previewedLinkChangesNothingBeforeItIsConfirmed() {
         assertEquals(listOf(past), namedLog(linkOverDraws().vm.view.state))
     }
 
     @Test
-    fun t120_confirmingThePreviewClosesIt() {
+    fun t124_confirmingThePreviewClosesIt() {
         assertNull(previewConfirmed().vm.dialog)
     }
 
     @Test
-    fun t121_confirmingThePreviewLoadsTheLinkAfterThePastRounds() {
+    fun t125_confirmingThePreviewLoadsTheLinkAfterThePastRounds() {
         assertEquals(listOf(past, HD_ROUND), namedLog(previewConfirmed().vm.view.state))
     }
 
     @Test
-    fun t122_confirmingThePreviewSaysTheLinkLoaded() {
+    fun t126_confirmingThePreviewSaysTheLinkLoaded() {
         assertEquals("Loaded the shared link", previewConfirmed().vm.toast?.text)
     }
 
     @Test
-    fun t123_linkThatIsNotOneSaysSo() {
+    fun t127_linkThatIsNotOneSaysSo() {
         val text = "This link isn't a valid Fresh Random Civ Picker link, so nothing has changed."
         assertEquals(Dialog.Message("Link not recognised", text), badLinkOpened().vm.dialog)
     }
 
     @Test
-    fun t124_linkThatIsNotOneSoundsTheError() {
+    fun t128_linkThatIsNotOneSoundsTheError() {
         assertEquals(ERROR_SOUND, badLinkOpened().lastSound)
     }
 
     @Test
-    fun t125_addressWithoutALinkOpensNoDialog() {
+    fun t129_addressWithoutALinkOpensNoDialog() {
         assertEquals(emptyList<String?>(), addresses.filter { openedAt(it).vm.dialog != null })
     }
 }

@@ -65,8 +65,10 @@ private val DLC_SECTION = DLC_ROW * 3 + DLC_ROW_GAP * 2
 
 internal fun shownDlcToggles(edition: Edition) = edition.dlcToggles.filter { it !in HIDDEN_DLC_TOGGLES }
 
-internal fun civGrid(logic: Logic, ed: String, perRow: Int): List<List<Civ?>> =
-    logic.displayOrder.map { if (logic.inEdition(it, ed)) it else null }.chunked(perRow)
+internal fun civGrid(logic: Logic, ed: String, perRow: Int, compact: Boolean = false): List<List<Civ?>> =
+    logic.displayOrder.map { it.takeIf { civ -> logic.inEdition(civ, ed) } }
+        .filter { it != null || !compact }
+        .chunked(perRow)
 
 @Composable
 fun PoolTab(vm: PickerViewModel, pageTop: Dp) {
@@ -155,7 +157,8 @@ private fun DlcToggles(vm: PickerViewModel, info: Edition) {
 private fun ColumnScope.CivList(vm: PickerViewModel) {
     val logic = vm.logic
     val state = vm.view.state
-    val civRows = remember(logic, state.edition) { civGrid(logic, state.edition, LIST_COLUMNS) }
+    val compact = vm.settings.compactCivs
+    val civRows = remember(logic, state.edition, compact) { civGrid(logic, state.edition, LIST_COLUMNS, compact) }
     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
         val scale = minOf(1f, maxHeight / (CIV_ROW * civRows.size))
         Column { for (row in civRows) CivListRow(vm, row, scale) }
